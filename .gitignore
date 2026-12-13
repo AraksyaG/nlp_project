@@ -4,3 +4,5 @@ env.yaml
 cache/
 __pycache__/
 .venv/
+
+/logs/judge_cache/
