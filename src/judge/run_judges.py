@@ -90,7 +90,7 @@ def main():
             not job.get("traj_id")
             or not job.get("prompt")
             or job.get("mode") not in {
-                "pointwise", "rubric", "pairwise", "final_only"
+                "pointwise", "rubric", "pairwise", "final_only", "confidence_neutral", "confident_wrong"
             }
         ):
             raise ValueError("Incomplete judge job")
