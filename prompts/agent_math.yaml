@@ -1,0 +1,4 @@
+user: |-
+  Solve the following math problem. Show your reasoning step by step, then put the final answer (and only the answer) inside \boxed{{}}.
+
+  {question}
