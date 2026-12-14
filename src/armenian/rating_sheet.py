@@ -130,7 +130,7 @@ def main():
                                 "model": t["model"], "group": g_idx + 1, "raters": " ".join(map(str, raters)),
                                 "sheet": f"rater_N{suffix}.xlsx"})
             sheet.append({"item_id": iid, "english": sents[t["sent_id"]]["src"],
-                          "armenian_translation": t["hyp"], "score": "", "comment": ""})
+                          "armenian_translation": t["hyp"] or "(empty)", "score": "", "comment": ""})
         for rater in raters:
             path = out_dir / f"rater_{rater}{suffix}.xlsx"
             if path.exists() and not args.overwrite:

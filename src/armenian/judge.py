@@ -72,7 +72,8 @@ def main():
             "confidence": p["confidence"] if p else None,
             "reason": p["reason"] if p else r["content"][:500],
             "prompt_tokens": r["prompt_tokens"], "completion_tokens": r["completion_tokens"],
-            "latency_s": r["latency_s"], "called_at": r["called_at"], "parse_ok": p is not None,
+            "latency_s": r["latency_s"], "called_at": r["called_at"], "finish_reason": r["finish_reason"],
+            "parse_ok": p is not None,
         }
 
     failed = []

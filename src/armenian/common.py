@@ -245,6 +245,7 @@ def cached_chat(provider, model_id, prompt, gen, budget, execute, extra=None):
         "completion_tokens": ct,
         "latency_s": raw["latency_s"],
         "called_at": raw.get("called_at"),
+        "finish_reason": resp["choices"][0].get("finish_reason"),
         "cached": was_cached,
         "request_hash": digest,
     }

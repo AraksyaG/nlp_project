@@ -3,7 +3,8 @@
   python src/armenian/chrf.py
 Writes results/armenian/chrf.jsonl (sentence-level) and results/armenian/chrf_by_model.csv (corpus-level).
 chrF = character n-gram F-score (n<=6, beta=2, recall weighted 2x), sacrebleu defaults.
-hit_token_limit = the model's answer was cut at max_tokens (usually a repetition loop / degenerate output);
+hit_token_limit = the model's answer was cut at max_tokens (finish_reason "length"; usually a repetition loop
+in the answer or, for Gemma, in its thinking, which then leaves an empty translation);
 reported per sentence and as a count and rate per model.
 """
 import csv
@@ -21,6 +22,8 @@ def main():
     cfg = load_config()
 
     def hit_limit(t):
+        if t.get("finish_reason"):
+            return t["finish_reason"] == "length"
         gen = {**cfg["generation"], **cfg["translators"].get(t["model"], {}).get("generation", {})}
         return (t.get("completion_tokens") or 0) >= gen["max_tokens"]
 

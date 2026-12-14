@@ -63,6 +63,7 @@ def main():
             "model_id": t["model_id"], "provider": t["provider"], "hyp": clean(r["content"]),
             "raw_output": r["content"], "prompt_tokens": r["prompt_tokens"],
             "completion_tokens": r["completion_tokens"], "latency_s": r["latency_s"], "called_at": r["called_at"],
+            "finish_reason": r["finish_reason"],
         }
 
     failed = []
