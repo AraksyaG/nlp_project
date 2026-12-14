@@ -28,11 +28,11 @@ translators:
   nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", extra: {chat_template_kwargs: {enable_thinking: false}}}
 
 # The 3 judges rate translations 1-5. Judges keep the provider's default reasoning (as in
-# src/judge/run_judges.py), so they get a larger token budget for reasoning + the JSON answer.
+# src/judge/run_judges.py), so they get a larger token budget (test: ~3.7k tokens per judgment) for reasoning + the JSON answer.
 judges:
-  nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", size: large, generation: {max_tokens: 4096}}
-  gemma-4-31b:            {provider: openrouter, model_id: "google/gemma-4-31b-it:free", size: medium, generation: {max_tokens: 4096}}
-  nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", size: small, generation: {max_tokens: 4096}}
+  nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", size: large, generation: {max_tokens: 8192}}
+  gemma-4-31b:            {provider: openrouter, model_id: "google/gemma-4-31b-it:free", size: medium, generation: {max_tokens: 8192}}
+  nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", size: small, generation: {max_tokens: 8192}}
 
 generation:
   temperature: 0
