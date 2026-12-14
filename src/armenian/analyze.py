@@ -3,8 +3,9 @@
   python src/armenian/analyze.py
 Needs: data/armenian/human/key.csv + filled rater_N.csv, results/armenian/judge_scores.jsonl,
 results/armenian/chrf.jsonl. Writes into results/armenian/:
-- rater_agreement.csv : per rater pair: n, Spearman, quadratic-weighted kappa, exact and +-1 agreement
-- correlations.csv    : Spearman rho with 95% bootstrap CI for judge/chrF vs human (150 items)
+- rater_agreement.csv : per rater pair: n, Spearman, quadratic-weighted kappa, exact and +-1 agreement;
+                        plus Krippendorff's alpha (ordinal) over all raters, with 95% bootstrap CI
+- correlations.csv    : Spearman rho with 95% bootstrap CI for judge/chrF vs mean human score
                         and judge vs chrF (all 300 translations)
 - model_means.csv     : mean score per translation model under every metric
 - plots: results/plots/armenian_spearman.png
@@ -50,6 +51,42 @@ def qwk(a, b, k=5):
     return float(1 - (W * O).sum() / (W * E).sum()) if (W * E).sum() else float("nan")
 
 
+def kripp_alpha_ordinal(units, k=5):
+    """Krippendorff's alpha, ordinal metric. units: list of lists of integer scores 1..k
+    (one list per item, only items with >= 2 ratings count)."""
+    o = np.zeros((k, k))
+    for vals in units:
+        m = len(vals)
+        if m < 2:
+            continue
+        for a in range(m):
+            for b in range(m):
+                if a != b:
+                    o[vals[a] - 1, vals[b] - 1] += 1 / (m - 1)
+    n_c = o.sum(1)
+    n = n_c.sum()
+    if n <= 1:
+        return float("nan")
+    d = np.zeros((k, k))
+    for c in range(k):
+        for e in range(k):
+            lo, hi = min(c, e), max(c, e)
+            d[c, e] = (n_c[lo:hi + 1].sum() - (n_c[c] + n_c[e]) / 2) ** 2
+    exp = (np.outer(n_c, n_c) * d).sum()
+    return float(1 - (n - 1) * (o * d).sum() / exp) if exp else float("nan")
+
+
+def alpha_ci(units):
+    units = [u for u in units if len(u) >= 2]
+    vals = []
+    for _ in range(N_BOOT):
+        v = kripp_alpha_ordinal([units[i] for i in RNG.integers(0, len(units), len(units))])
+        if np.isfinite(v):
+            vals.append(v)
+    lo, hi = np.percentile(vals, [2.5, 97.5]) if vals else (np.nan, np.nan)
+    return kripp_alpha_ordinal(units), lo, hi
+
+
 def read_ratings(human_dir):
     key = {r["item_id"]: r for r in csv.DictReader((human_dir / "key.csv").open(encoding="utf-8"))}
     ratings = defaultdict(dict)  # trans_id -> {rater: score}
@@ -57,7 +94,7 @@ def read_ratings(human_dir):
         rater = path.stem
         for row in csv.DictReader(path.open(encoding="utf-8-sig")):
             s = (row.get("score") or "").strip()
-            if not s:
+            if row["item_id"] not in key or not s:  # skips the GUIDE rows
                 continue
             score = int(float(s))
             if not 1 <= score <= 5:
@@ -72,12 +109,14 @@ def main():
     key, ratings = read_ratings(human_dir)
     model_of = {r["trans_id"]: r["model"] for r in key.values()}
 
-    # 1. inter-rater agreement, per pair of raters that share items
+    # 1. inter-rater agreement, for every pair of raters on the items both rated
     pairs = defaultdict(list)
     for tid, rs in ratings.items():
-        if len(rs) == 2:
-            (r1, s1), (r2, s2) = sorted(rs.items())
-            pairs[(r1, r2)].append((s1, s2))
+        items = sorted(rs.items())
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                (r1, s1), (r2, s2) = items[i], items[j]
+                pairs[(r1, r2)].append((s1, s2))
     with (RESULTS_DIR / "rater_agreement.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["pair", "n", "spearman", "ci_low", "ci_high", "qw_kappa", "exact_agree", "within1_agree"])
@@ -87,9 +126,17 @@ def main():
             row = [f"{r1}~{r2}", len(a), r, lo, hi, qwk(a, b), np.mean(a == b), np.mean(abs(a - b) <= 1)]
             w.writerow([row[0], row[1]] + [f"{v:.3f}" for v in row[2:]])
             print(f"Raters {r1}~{r2}: n={len(a)} rho={r:.3f} [{lo:.3f},{hi:.3f}] qwk={row[5]:.3f} exact={row[6]:.2f}")
+        units = [list(rs.values()) for rs in ratings.values()]
+        a, lo, hi = alpha_ci(units)
+        n_units = sum(len(u) >= 2 for u in units)
+        n_raters = len({r for rs in ratings.values() for r in rs})
+        w.writerow([f"krippendorff_alpha_ordinal ({n_raters} raters)", n_units, f"{a:.3f}", f"{lo:.3f}", f"{hi:.3f}",
+                    "", "", ""])
+        print(f"Krippendorff's alpha (ordinal, {n_raters} raters): {a:.3f} [{lo:.3f},{hi:.3f}] on {n_units} items")
 
-    human = {tid: np.mean(list(rs.values())) for tid, rs in ratings.items() if len(rs) == 2}
-    print(f"{len(human)} items with 2 human ratings")
+    # mean over all raters of an item (items with >= 2 ratings)
+    human = {tid: np.mean(list(rs.values())) for tid, rs in ratings.items() if len(rs) >= 2}
+    print(f"{len(human)} items with >= 2 human ratings")
 
     # 2. judge + chrF scores
     judge = defaultdict(dict)  # judge_model -> trans_id -> score

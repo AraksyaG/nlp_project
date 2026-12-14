@@ -43,8 +43,9 @@ generation:
   sleep_between_s: 1.0
 
 human_rating:
-  n_items: 150        # 50 sentences x 3 models
-  raters: 2           # 2 (both rate all 150) or 4 (two pairs, each pair rates 75)
+  n_items: 150        # 50 sentences x 3 models (stratified); 300 = all 100 sentences
+  raters: 3           # number of rater sheets
+  design: shared      # shared = every rater rates every item; pairs = 4 raters in 2 pairs, half each
 
 # USD per 1M tokens, for the cost table. Free tier = 0; also fill the paid list price
 # from the provider page so the table can show "what it would cost".

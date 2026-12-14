@@ -36,7 +36,7 @@ Without `--execute`, `translate.py` and `judge.py` are dry runs that only print 
 | 1. Sample 100 FLORES-200 devtest sentences (seed 0) | `python src/armenian/get_flores.py` | `data/armenian/flores_sample.jsonl` |
 | 2. Translate with the 3 agent models (300 calls) | `python src/armenian/translate.py --execute --max-new-calls 50` (repeat; `--limit 5` for a quick test) | `data/armenian/translations.jsonl` |
 | 3. chrF vs. reference | `python src/armenian/chrf.py` | `results/armenian/chrf.jsonl`, `chrf_by_model.csv` |
-| 4. Export human rating sheets | `python src/armenian/rating_sheet.py` (`--raters 4` for two pairs) | `data/armenian/human/rater_N.csv`, `key.csv` |
+| 4. Export human rating sheets | `python src/armenian/rating_sheet.py` (`--n-items 300` to rate all) | `data/armenian/human/rater_N.csv`, `key.csv` |
 | 5. 3 judges rate 1–5 (900 calls) | `python src/armenian/judge.py --execute --max-new-calls 100` (repeat) | `results/armenian/judge_scores.jsonl` |
 | 6. Judges vs. humans vs. chrF | `python src/armenian/analyze.py` | `rater_agreement.csv`, `correlations.csv`, `model_means.csv`, `results/plots/armenian_spearman.png` |
 | 7. Small vs. large judge cost | `python src/armenian/cost.py` | `results/armenian/judge_cost.csv` |
@@ -52,8 +52,9 @@ model at a time, e.g. to split work across keys or providers with different rate
 ## Human ratings
 
 - 150 items = 50 sentences × all 3 models; model names are hidden and order is shuffled.
-- 2 raters: both rate all 150. 4 raters: pair 1 (rater_1, rater_2) and pair 2 (rater_3, rater_4) each
-  rate 75; every item still gets exactly 2 independent ratings.
+- Default: 3 raters, design `shared`: every rater rates the same items, each in their own shuffled
+  order. Set `raters`, `design` and `n_items` in `configs/armenian.yaml` (`pairs` = 4 raters in 2 pairs).
+- Each sheet starts with GUIDE rows (the 1–5 scale); raters leave them as they are.
 - Send a rater only their `rater_N.csv` + `INSTRUCTIONS.txt` (never `key.csv`). They fill the `score`
   column (1–5). Save the filled file back under the same name. It opens in Excel/Google Sheets.
 
@@ -63,6 +64,8 @@ model at a time, e.g. to split work across keys or providers with different rate
   matching suits Armenian, a morphologically rich language where word-level BLEU is too harsh.
 - **Spearman ρ**: rank correlation, so it only asks whether a metric *orders* translations like humans
   do. Right for 1–5 ordinal scores and for comparing them with the 0–100 chrF scale.
+- **Krippendorff's α (ordinal)**: agreement of all raters at once; works for any number of raters and
+  missing ratings. α ≥ 0.667 is the usual bar for tentative conclusions, ≥ 0.8 for reliable ones.
 - **Rater agreement**: Spearman, quadratic-weighted Cohen's κ (penalizes 1-vs-5 more than 4-vs-5),
   exact and ±1 agreement. It is the human ceiling: a judge can't be expected to beat it.
 - **95% CIs**: 2000 bootstrap resamples of the items.

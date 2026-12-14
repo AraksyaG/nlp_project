@@ -1,13 +1,14 @@
-"""Step 5: export blind rating sheets for the native-speaker raters.
+"""Step 4: export blind rating sheets for the native-speaker raters.
 
-  python src/armenian/rating_sheet.py              # uses human_rating.raters from config
-  python src/armenian/rating_sheet.py --raters 4
-150 items = 50 sentences x all 3 models (seed 0). Model names are hidden and order is shuffled.
-- 2 raters: both rate all 150 items.
-- 4 raters: two pairs; pair 1 (rater_1, rater_2) rates 75 items, pair 2 (rater_3, rater_4) the other 75.
-  Every item still gets exactly 2 ratings, so agreement is computed within each pair.
-Writes data/armenian/human/rater_N.csv (to fill in: column "score" 1-5, optional "comment")
-and data/armenian/human/key.csv (item_id -> trans_id, never send this to raters).
+  python src/armenian/rating_sheet.py                   # settings from config human_rating
+  python src/armenian/rating_sheet.py --raters 3 --n-items 300
+Items are stratified: n_items/3 sentences (seed 0), each with all 3 models' translations.
+Model names are hidden and every rater gets their own shuffled order.
+- design "shared" (default): every rater rates every item (any number of raters >= 2).
+- design "pairs" (4 raters only): pair 1 (rater_1, rater_2) rates half the items, pair 2 the other half,
+  so every item gets exactly 2 ratings.
+Writes data/armenian/human/rater_N.csv (to fill in: column "score" 1-5, optional "comment"; the first
+rows are the 1-5 guide), INSTRUCTIONS.txt, and key.csv (item_id -> trans_id, never send it to raters).
 """
 import argparse
 import csv
@@ -22,17 +23,42 @@ For each row read the English sentence and the Armenian translation, then put a 
 3 = Acceptable: main meaning preserved, noticeable errors or awkward phrasing
 2 = Poor: important meaning lost or distorted, or many grammar errors
 1 = Unusable: wrong meaning, not Armenian, untranslated, or empty
-Judge meaning first, then fluency. Work alone: do not discuss scores with the other rater. Do not use MT tools.
+Judge meaning first, then fluency. Work alone: do not discuss scores with the other raters.
+Do not use machine translation tools. Leave the GUIDE rows at the top as they are.
 """
+
+GUIDE = [
+    "5 = Perfect: accurate meaning, fluent natural Armenian, correct grammar and spelling",
+    "4 = Good: meaning fully preserved, minor fluency or word-choice issues",
+    "3 = Acceptable: main meaning preserved, noticeable errors or awkward phrasing",
+    "2 = Poor: important meaning lost or distorted, or many grammar errors",
+    "1 = Unusable: wrong meaning, not Armenian, untranslated, or empty",
+    "Judge meaning first, then fluency. Work alone, no MT tools. Put your score in the 'score' column.",
+]
+
+
+def write_sheet(path, rows):
+    fields = ["item_id", "english", "armenian_translation", "score", "comment"]
+    guide = [{"item_id": "GUIDE", "english": g, "armenian_translation": "", "score": "", "comment": ""}
+             for g in GUIDE]
+    with path.open("w", newline="", encoding="utf-8-sig") as f:  # BOM so Excel shows Armenian
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(guide + rows)
 
 
 def main():
     cfg = load_config()["human_rating"]
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raters", type=int, default=cfg["raters"], choices=[2, 4])
+    ap.add_argument("--raters", type=int, default=cfg["raters"])
+    ap.add_argument("--design", choices=["shared", "pairs"], default=cfg.get("design", "shared"))
     ap.add_argument("--n-items", type=int, default=cfg["n_items"])
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
+    if args.raters < 2:
+        raise SystemExit("Need at least 2 raters for agreement")
+    if args.design == "pairs" and args.raters != 4:
+        raise SystemExit("design 'pairs' needs exactly 4 raters")
 
     sents = {s["sent_id"]: s for s in read_jsonl(DATA_DIR / "flores_sample.jsonl")}
     trans = read_jsonl(DATA_DIR / "translations.jsonl")
@@ -47,38 +73,40 @@ def main():
 
     rng = random.Random(args.seed)
     chosen = sorted(rng.sample(complete, n_sent))
-    # split by sentence so each pair sees all 3 models of its sentences
-    halves = [chosen] if args.raters == 2 else [chosen[: n_sent // 2], chosen[n_sent // 2:]]
+    # groups of raters and the sentences they rate (pairs: split by sentence, so a pair sees all models)
+    if args.design == "shared":
+        groups = [(list(range(1, args.raters + 1)), chosen)]
+    else:
+        groups = [([1, 2], chosen[: n_sent // 2]), ([3, 4], chosen[n_sent // 2:])]
 
     out_dir = DATA_DIR / "human"
     out_dir.mkdir(parents=True, exist_ok=True)
     key_rows, item_no = [], 0
-    for pair_idx, sent_ids in enumerate(halves):
+    for g_idx, (raters, sent_ids) in enumerate(groups):
         items = [t for s in sent_ids for t in by_sent[s]]
-        rng.shuffle(items)
+        rng.shuffle(items)  # item ids carry no model or sentence order
         sheet = []
         for t in items:
             item_no += 1
             iid = f"item_{item_no:03d}"
             key_rows.append({"item_id": iid, "trans_id": t["trans_id"], "sent_id": t["sent_id"],
-                             "model": t["model"], "pair": pair_idx + 1})
+                             "model": t["model"], "group": g_idx + 1, "raters": " ".join(map(str, raters))})
             sheet.append({"item_id": iid, "english": sents[t["sent_id"]]["src"],
                           "armenian_translation": t["hyp"], "score": "", "comment": ""})
-        for r in (1, 2):
-            rater = pair_idx * 2 + r
+        for rater in raters:
+            own = sheet[:]
+            random.Random(f"{args.seed}-rater-{rater}").shuffle(own)  # own order per rater
             path = out_dir / f"rater_{rater}.csv"
-            with path.open("w", newline="", encoding="utf-8-sig") as f:  # BOM so Excel shows Armenian
-                w = csv.DictWriter(f, fieldnames=list(sheet[0]))
-                w.writeheader()
-                w.writerows(sheet)
-            print(f"Wrote {path} ({len(sheet)} items)")
+            write_sheet(path, own)
+            print(f"Wrote {path} ({len(own)} items)")
 
+    counts = {m: sum(r["model"] == m for r in key_rows) for m in models}
     with (out_dir / "key.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(key_rows[0]))
         w.writeheader()
         w.writerows(key_rows)
     (out_dir / "INSTRUCTIONS.txt").write_text(INSTRUCTIONS, encoding="utf-8")
-    print(f"Wrote key.csv ({len(key_rows)} items) and INSTRUCTIONS.txt in {out_dir}")
+    print(f"Wrote key.csv ({len(key_rows)} items, per model: {counts}) and INSTRUCTIONS.txt in {out_dir}")
     print("Send each rater ONLY their rater_N.csv + INSTRUCTIONS.txt. Save filled sheets back under the same name.")
 
 
