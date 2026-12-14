@@ -1,0 +1,65 @@
+# Armenian study + judge cost (role C)
+
+Question: when LLM judges rate English→Armenian translations (a low-resource language),
+do they agree with native speakers, and with chrF? And what do small vs. large judges cost?
+
+## Setup (once)
+
+```bash
+git checkout elina/armenian
+python -m venv .venv && source .venv/bin/activate
+pip install -r src/armenian/requirements.txt
+```
+Put your key(s) in `.env` at the repo root (it is gitignored, never commit it):
+```
+NVIDIA_API_KEY=nvapi-...
+OPENROUTER_API_KEY=sk-or-...
+```
+Then open `configs/armenian.yaml` and replace every `TODO_PIN_ID` with the exact model IDs
+from the live model lists (https://build.nvidia.com/models, https://openrouter.ai/models),
+and set `models_checked_on`. Use the same IDs the rest of the team uses.
+
+## Pipeline
+
+Every script is safe to re-run: API answers are cached in `logs/armenian_cache/` (hash of the
+request → response), and `--max-new-calls` caps how many *new* paid/limited calls a run makes.
+Without `--execute`, `translate.py` and `judge.py` are dry runs that only print what they would send.
+
+| Step | Command | Output |
+|---|---|---|
+| 1. Sample 100 FLORES-200 devtest sentences (seed 0) | `python src/armenian/get_flores.py` | `data/armenian/flores_sample.jsonl` |
+| 2. Translate with the 3 agent models (300 calls) | `python src/armenian/translate.py --execute --max-new-calls 50` (repeat) | `data/armenian/translations.jsonl` |
+| 3. chrF vs. reference | `python src/armenian/chrf.py` | `results/armenian/chrf.jsonl`, `chrf_by_model.csv` |
+| 4. Export human rating sheets | `python src/armenian/rating_sheet.py` (`--raters 4` for two pairs) | `data/armenian/human/rater_N.csv`, `key.csv` |
+| 5. 3 judges rate 1–5 (900 calls) | `python src/armenian/judge.py --execute --max-new-calls 100` (repeat) | `results/armenian/judge_scores.jsonl` |
+| 6. Judges vs. humans vs. chrF | `python src/armenian/analyze.py` | `rater_agreement.csv`, `correlations.csv`, `model_means.csv`, `results/plots/armenian_spearman.png` |
+| 7. Small vs. large judge cost | `python src/armenian/cost.py` | `results/armenian/judge_cost.csv` |
+
+Do step 4 as soon as step 2 is done, so the raters can start while the judges run.
+
+If the FLORES download is blocked, download `flores200_dataset.tar.gz` manually, extract it, and run
+`python src/armenian/get_flores.py --local-dir path/to/flores200_dataset`.
+
+Useful flags: `--models gemma-4-26b` (translate.py) and `--judges gemma-4-31b` (judge.py) run one
+model at a time, e.g. to split work across keys or providers with different rate limits.
+
+## Human ratings
+
+- 150 items = 50 sentences × all 3 models; model names are hidden and order is shuffled.
+- 2 raters: both rate all 150. 4 raters: pair 1 (rater_1, rater_2) and pair 2 (rater_3, rater_4) each
+  rate 75; every item still gets exactly 2 independent ratings.
+- Send a rater only their `rater_N.csv` + `INSTRUCTIONS.txt` (never `key.csv`). They fill the `score`
+  column (1–5). Save the filled file back under the same name. It opens in Excel/Google Sheets.
+
+## What the numbers mean (for the Q&A)
+
+- **chrF**: character n-gram F-score (n ≤ 6, recall weighted 2×, sacrebleu defaults). Character-level
+  matching suits Armenian, a morphologically rich language where word-level BLEU is too harsh.
+- **Spearman ρ**: rank correlation, so it only asks whether a metric *orders* translations like humans
+  do. Right for 1–5 ordinal scores and for comparing them with the 0–100 chrF scale.
+- **Rater agreement**: Spearman, quadratic-weighted Cohen's κ (penalizes 1-vs-5 more than 4-vs-5),
+  exact and ±1 agreement. It is the human ceiling: a judge can't be expected to beat it.
+- **95% CIs**: 2000 bootstrap resamples of the items.
+- **ensemble_mean**: average of the 3 judges' scores, the ensemble mitigation applied to translation.
+- **Cost**: tokens and latency logged per call; the free tier costs $0, so the table also shows the
+  list price from `prices_per_million` in the config, to estimate cost at scale.

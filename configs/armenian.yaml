@@ -1,0 +1,42 @@
+# Config for the Armenian (En->Hy) translation study (role C).
+# Pin exact model IDs from the live provider model lists and record the date checked.
+# Keys are NEVER stored here: they come from .env (NVIDIA_API_KEY / OPENROUTER_API_KEY).
+models_checked_on: "2026-12-14"   # update when you pin the IDs
+
+data:
+  flores_url: "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz"
+  split: devtest
+  src_lang: eng_Latn
+  tgt_lang: hye_Armn
+  n_sentences: 100
+  seed: 0
+
+# The 3 agent models translate. short name -> provider + exact model id
+translators:
+  nemotron-3.5-lightning: {provider: nvidia, model_id: "TODO_PIN_ID"}
+  gemma-4-26b:            {provider: openrouter, model_id: "TODO_PIN_ID"}
+  nemotron-3-ultra:       {provider: nvidia, model_id: "TODO_PIN_ID"}
+
+# The 3 judges rate translations 1-5.
+judges:
+  nemotron-3-ultra:       {provider: nvidia, model_id: "TODO_PIN_ID", size: large}
+  gemma-4-31b:            {provider: openrouter, model_id: "TODO_PIN_ID", size: medium}
+  nemotron-3.5-lightning: {provider: nvidia, model_id: "TODO_PIN_ID", size: small}
+
+generation:
+  temperature: 0
+  max_tokens: 512
+  timeout_s: 120
+  retries: 5          # exponential backoff on 429/5xx
+  sleep_between_s: 1.0
+
+human_rating:
+  n_items: 150        # 50 sentences x 3 models
+  raters: 2           # 2 (both rate all 150) or 4 (two pairs, each pair rates 75)
+
+# USD per 1M tokens, for the cost table. Free tier = 0; also fill the paid list price
+# from the provider page so the table can show "what it would cost".
+prices_per_million:
+  nemotron-3-ultra:       {input: 0.0, output: 0.0, list_input: null, list_output: null}
+  gemma-4-31b:            {input: 0.0, output: 0.0, list_input: null, list_output: null}
+  nemotron-3.5-lightning: {input: 0.0, output: 0.0, list_input: null, list_output: null}

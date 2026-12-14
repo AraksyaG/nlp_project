@@ -6,3 +6,6 @@ __pycache__/
 .venv/
 
 /logs/judge_cache/
+
+# FLORES download (large, re-downloadable)
+/data/raw/flores200_dataset*
