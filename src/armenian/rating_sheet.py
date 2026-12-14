@@ -2,6 +2,9 @@
 
   python src/armenian/rating_sheet.py                   # settings from config human_rating
   python src/armenian/rating_sheet.py --raters 3 --n-items 300
+  python src/armenian/rating_sheet.py --raters 4     # later: adds rater_4.csv, keeps rater_1..3
+Existing rater sheets are never overwritten (they may already hold scores), so raising --raters later
+only adds new sheets with the same items, each in its own order. --overwrite regenerates all of them.
 Items are stratified: n_items/3 sentences (seed 0), each with all 3 models' translations.
 Model names are hidden and every rater gets their own shuffled order.
 - design "shared" (default): every rater rates every item (any number of raters >= 2).
@@ -54,6 +57,7 @@ def main():
     ap.add_argument("--design", choices=["shared", "pairs"], default=cfg.get("design", "shared"))
     ap.add_argument("--n-items", type=int, default=cfg["n_items"])
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--overwrite", action="store_true", help="regenerate existing sheets (loses their scores)")
     args = ap.parse_args()
     if args.raters < 2:
         raise SystemExit("Need at least 2 raters for agreement")
@@ -94,14 +98,23 @@ def main():
             sheet.append({"item_id": iid, "english": sents[t["sent_id"]]["src"],
                           "armenian_translation": t["hyp"], "score": "", "comment": ""})
         for rater in raters:
+            path = out_dir / f"rater_{rater}.csv"
+            if path.exists() and not args.overwrite:
+                print(f"Kept existing {path.name}")
+                continue
             own = sheet[:]
             random.Random(f"{args.seed}-rater-{rater}").shuffle(own)  # own order per rater
-            path = out_dir / f"rater_{rater}.csv"
             write_sheet(path, own)
             print(f"Wrote {path} ({len(own)} items)")
 
     counts = {m: sum(r["model"] == m for r in key_rows) for m in models}
-    with (out_dir / "key.csv").open("w", newline="", encoding="utf-8") as f:
+    key_path = out_dir / "key.csv"
+    if key_path.exists() and not args.overwrite:
+        old = {r["item_id"]: r["trans_id"] for r in csv.DictReader(key_path.open(encoding="utf-8"))}
+        if old != {r["item_id"]: r["trans_id"] for r in key_rows}:
+            raise SystemExit("key.csv differs from these settings (items or design changed). New sheets would "
+                             "not match the old ones; use the original --n-items/--design, or --overwrite.")
+    with key_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(key_rows[0]))
         w.writeheader()
         w.writerows(key_rows)

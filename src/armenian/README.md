@@ -54,6 +54,8 @@ model at a time, e.g. to split work across keys or providers with different rate
 - 150 items = 50 sentences × all 3 models; model names are hidden and order is shuffled.
 - Default: 3 raters, design `shared`: every rater rates the same items, each in their own shuffled
   order. Set `raters`, `design` and `n_items` in `configs/armenian.yaml` (`pairs` = 4 raters in 2 pairs).
+- To add a rater later, raise `raters` (or pass `--raters 4`) and re-run `rating_sheet.py`: it adds the
+  new sheet and never overwrites existing ones. `analyze.py` uses whatever `rater_*.csv` files exist.
 - Each sheet starts with GUIDE rows (the 1–5 scale); raters leave them as they are.
 - Send a rater only their `rater_N.csv` + `INSTRUCTIONS.txt` (never `key.csv`). They fill the `score`
   column (1–5). Save the filled file back under the same name. It opens in Excel/Google Sheets.
