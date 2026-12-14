@@ -88,12 +88,23 @@ def alpha_ci(units):
     return kripp_alpha_ordinal(units), lo, hi
 
 
+def sheet_rows(path):
+    """Rows of a rating sheet as dicts (CSV, or the Ratings tab of an .xlsx)."""
+    if path.suffix == ".csv":
+        return list(csv.DictReader(path.open(encoding="utf-8-sig")))
+    from openpyxl import load_workbook
+    ws = load_workbook(path, read_only=True, data_only=True)["Ratings"]
+    it = ws.iter_rows(values_only=True)
+    header = [str(h) for h in next(it)]
+    return [{h: ("" if v is None else str(v)) for h, v in zip(header, r)} for r in it]
+
+
 def read_ratings(human_dir):
     key = {r["item_id"]: r for r in csv.DictReader((human_dir / "key.csv").open(encoding="utf-8"))}
     ratings = defaultdict(dict)  # trans_id -> {rater: score}
-    for path in sorted(human_dir.glob("rater_*.csv")):
-        rater = re.match(r"rater_\d+", path.stem).group(0)  # rater_2_gemma.csv -> rater_2
-        for row in csv.DictReader(path.open(encoding="utf-8-sig")):
+    for path in sorted(human_dir.glob("rater_*.csv")) + sorted(human_dir.glob("rater_*.xlsx")):
+        rater = re.match(r"rater_\d+", path.stem).group(0)  # rater_2_gemma.xlsx -> rater_2
+        for row in sheet_rows(path):
             s = (row.get("score") or "").strip()
             if row["item_id"] not in key or not s:  # skips the GUIDE rows
                 continue

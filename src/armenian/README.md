@@ -36,7 +36,7 @@ Without `--execute`, `translate.py` and `judge.py` are dry runs that only print 
 | 1. Sample 100 FLORES-200 devtest sentences (seed 0) | `python src/armenian/get_flores.py` | `data/armenian/flores_sample.jsonl` |
 | 2. Translate with the 3 agent models (300 calls) | `python src/armenian/translate.py --execute --max-new-calls 50` (repeat; `--limit 5` for a quick test) | `data/armenian/translations.jsonl` |
 | 3. chrF vs. reference | `python src/armenian/chrf.py` | `results/armenian/chrf.jsonl`, `chrf_by_model.csv` |
-| 4. Export human rating sheets | `python src/armenian/rating_sheet.py` (`--n-items 300` to rate all) | `data/armenian/human/rater_N.csv`, `key.csv` |
+| 4. Export human rating sheets | `python src/armenian/rating_sheet.py` (`--n-items 300` to rate all) | `data/armenian/human/rater_N.xlsx`, `key.csv` |
 | 5. 3 judges rate 1–5 (900 calls) | `python src/armenian/judge.py --execute --max-new-calls 100` (repeat) | `results/armenian/judge_scores.jsonl` |
 | 6. Judges vs. humans vs. chrF | `python src/armenian/analyze.py` | `rater_agreement.csv`, `correlations.csv`, `model_means.csv`, `results/plots/armenian_spearman.png` |
 | 7. Small vs. large judge cost | `python src/armenian/cost.py` | `results/armenian/judge_cost.csv` |
@@ -55,13 +55,13 @@ model at a time, e.g. to split work across keys or providers with different rate
 - Default: 3 raters, design `shared`: every rater rates the same items, each in their own shuffled
   order. Set `raters`, `design` and `n_items` in `configs/armenian.yaml` (`pairs` = 4 raters in 2 pairs).
 - To add a rater later, raise `raters` (or pass `--raters 4`) and re-run `rating_sheet.py`: it adds the
-  new sheet and never overwrites existing ones. `analyze.py` uses whatever `rater_*.csv` files exist.
+  new sheet and never overwrites existing ones. `analyze.py` uses whatever `rater_*.xlsx` (or `.csv`) files exist.
 - Models can be added later as a separate sheet over the same sentences, e.g. Nemotron now and
   Gemma later: `--models nemotron-3.5-lightning nemotron-3-ultra`, then
-  `--models gemma-4-26b --part gemma` (writes `rater_N_gemma.csv`).
+  `--models gemma-4-26b --part gemma` (writes `rater_N_gemma.xlsx`).
 - `data/armenian/human/` is gitignored, so raters with repo access can't see `key.csv`.
-- Each sheet starts with GUIDE rows (the 1–5 scale); raters leave them as they are.
-- Send a rater only their `rater_N.csv` + `INSTRUCTIONS.txt` (never `key.csv`). They fill the `score`
+- Sheets are Excel files: an Instructions tab with the 1–5 scale and a Ratings tab (wrapped text, 1–5 check).
+- Send a rater only their `rater_N.xlsx` (never `key.csv`). They fill the `score`
   column (1–5). Save the filled file back under the same name. It opens in Excel/Google Sheets.
 
 ## What the numbers mean (for the Q&A)

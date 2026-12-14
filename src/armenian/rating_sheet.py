@@ -2,7 +2,7 @@
 
   python src/armenian/rating_sheet.py                   # settings from config human_rating
   python src/armenian/rating_sheet.py --raters 3 --n-items 300
-  python src/armenian/rating_sheet.py --raters 4     # later: adds rater_4.csv, keeps rater_1..3
+  python src/armenian/rating_sheet.py --raters 4     # later: adds rater_4.xlsx, keeps rater_1..3
   python src/armenian/rating_sheet.py --models nemotron-3.5-lightning nemotron-3-ultra   # 2 models now
   python src/armenian/rating_sheet.py --models gemma-4-26b --part gemma               # Gemma later
 Existing rater sheets are never overwritten (they may already hold scores), so raising --raters later
@@ -12,8 +12,8 @@ Model names are hidden and every rater gets their own shuffled order.
 - design "shared" (default): every rater rates every item (any number of raters >= 2).
 - design "pairs" (4 raters only): pair 1 (rater_1, rater_2) rates half the items, pair 2 the other half,
   so every item gets exactly 2 ratings.
-Writes data/armenian/human/rater_N.csv (to fill in: column "score" 1-5, optional "comment"; the first
-rows are the 1-5 guide), INSTRUCTIONS.txt, and key.csv (item_id -> trans_id, never send it to raters).
+Writes data/armenian/human/rater_N.xlsx (Instructions tab + Ratings tab; fill in "score" 1-5, optional
+"comment"), INSTRUCTIONS.txt, and key.csv (item_id -> trans_id, never send it to raters).
 """
 import argparse
 import csv
@@ -29,27 +29,48 @@ For each row read the English sentence and the Armenian translation, then put a 
 2 = Poor: important meaning lost or distorted, or many grammar errors
 1 = Unusable: wrong meaning, not Armenian, untranslated, or empty
 Judge meaning first, then fluency. Work alone: do not discuss scores with the other raters.
-Do not use machine translation tools. Leave the GUIDE rows at the top as they are.
-"""
+Do not use machine translation tools. """
 
-GUIDE = [
-    "5 = Perfect: accurate meaning, fluent natural Armenian, correct grammar and spelling",
-    "4 = Good: meaning fully preserved, minor fluency or word-choice issues",
-    "3 = Acceptable: main meaning preserved, noticeable errors or awkward phrasing",
-    "2 = Poor: important meaning lost or distorted, or many grammar errors",
-    "1 = Unusable: wrong meaning, not Armenian, untranslated, or empty",
-    "Judge meaning first, then fluency. Work alone, no MT tools. Put your score in the 'score' column.",
-]
 
 
 def write_sheet(path, rows):
+    """Excel sheet: an Instructions tab with the 1-5 guide, and a Ratings tab with wrapped text,
+    wide columns, a frozen header and a 1-5 check on the score column."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+
+    wb = Workbook()
+    ins = wb.active
+    ins.title = "Instructions"
+    ins.column_dimensions["A"].width = 110
+    for i, line in enumerate(INSTRUCTIONS.strip().splitlines(), 1):
+        c = ins.cell(row=i, column=1, value=line)
+        c.alignment = Alignment(wrap_text=True, vertical="top")
+        if i == 1:
+            c.font = Font(bold=True, size=13)
+
+    ws = wb.create_sheet("Ratings")
     fields = ["item_id", "english", "armenian_translation", "score", "comment"]
-    guide = [{"item_id": "GUIDE", "english": g, "armenian_translation": "", "score": "", "comment": ""}
-             for g in GUIDE]
-    with path.open("w", newline="", encoding="utf-8-sig") as f:  # BOM so Excel shows Armenian
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        w.writerows(guide + rows)
+    widths = {"item_id": 11, "english": 60, "armenian_translation": 60, "score": 8, "comment": 35}
+    ws.append(fields)
+    for col, f in enumerate(fields, 1):
+        c = ws.cell(row=1, column=col)
+        c.font = Font(bold=True)
+        c.fill = PatternFill("solid", fgColor="DDE6F0")
+        ws.column_dimensions[c.column_letter].width = widths[f]
+    wrap = Alignment(wrap_text=True, vertical="top")
+    for r in rows:
+        ws.append([r[f] for f in fields])
+        for c in ws[ws.max_row]:
+            c.alignment = wrap
+    ws.freeze_panes = "A2"
+    dv = DataValidation(type="whole", operator="between", formula1="1", formula2="5", allow_blank=True,
+                        showErrorMessage=True, errorTitle="Score 1-5", error="Enter a whole number from 1 to 5.")
+    ws.add_data_validation(dv)
+    dv.add(f"D2:D{ws.max_row}")
+    wb.active = 1  # open on the Ratings tab
+    wb.save(path)
 
 
 def main():
@@ -61,7 +82,7 @@ def main():
     ap.add_argument("--design", choices=["shared", "pairs"], default=cfg.get("design", "shared"))
     ap.add_argument("--n-items", type=int, default=cfg["n_items"], help="total over all 3 models")
     ap.add_argument("--models", nargs="*", default=all_models, help="only these models' translations")
-    ap.add_argument("--part", default="", help="name of a later sheet, e.g. 'gemma' -> rater_N_gemma.csv")
+    ap.add_argument("--part", default="", help="name of a later sheet, e.g. 'gemma' -> rater_N_gemma.xlsx")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--overwrite", action="store_true", help="regenerate existing sheets (loses their scores)")
     args = ap.parse_args()
@@ -107,11 +128,11 @@ def main():
                 item_of[t["trans_id"]] = iid
                 new_key.append({"item_id": iid, "trans_id": t["trans_id"], "sent_id": t["sent_id"],
                                 "model": t["model"], "group": g_idx + 1, "raters": " ".join(map(str, raters)),
-                                "sheet": f"rater_N{suffix}.csv"})
+                                "sheet": f"rater_N{suffix}.xlsx"})
             sheet.append({"item_id": iid, "english": sents[t["sent_id"]]["src"],
                           "armenian_translation": t["hyp"], "score": "", "comment": ""})
         for rater in raters:
-            path = out_dir / f"rater_{rater}{suffix}.csv"
+            path = out_dir / f"rater_{rater}{suffix}.xlsx"
             if path.exists() and not args.overwrite:
                 print(f"Kept existing {path.name}")
                 continue
@@ -129,7 +150,7 @@ def main():
     (out_dir / "INSTRUCTIONS.txt").write_text(INSTRUCTIONS, encoding="utf-8")
     counts = {m: sum(r["model"] == m for r in key_rows) for m in all_models}
     print(f"key.csv: {len(key_rows)} items ({len(new_key)} new), per model: {counts}")
-    print("Send each rater ONLY their rater_N*.csv + INSTRUCTIONS.txt. Save filled sheets back under the same name.")
+    print("Send each rater ONLY their rater_N*.xlsx (instructions are its first tab). Save filled sheets back under the same name.")
 
 if __name__ == "__main__":
     main()
