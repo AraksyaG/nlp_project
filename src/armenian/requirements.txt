@@ -1,5 +1,7 @@
-sacrebleu>=2.4
-scipy>=1.11
-numpy>=1.26
-pyyaml>=6.0
-matplotlib>=3.8
+# Exact versions, tested with Python 3.14 on 2026-12-14. Install with:
+#   pip install -r src/armenian/requirements.txt
+sacrebleu==2.6.0
+scipy==1.18.1
+numpy==2.5.5
+PyYAML==6.0.4
+matplotlib==3.11.2

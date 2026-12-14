@@ -5,14 +5,14 @@
   python src/armenian/judge.py --execute --judges gemma-4-31b --max-new-calls 300
 Writes results/armenian/judge_scores.jsonl:
   {trans_id, sent_id, model, judge_model, judge_size, mode, verdict(1-5), confidence, reason,
-   prompt_tokens, completion_tokens, latency_s, parse_ok}
+   prompt_tokens, completion_tokens, latency_s, called_at, parse_ok}
 """
 import argparse
 import json
 import re
 
 from common import (DATA_DIR, PROMPTS_DIR, RESULTS_DIR, Budget, BudgetExhausted, cached_chat,
-                    fill, load_config, load_env, read_jsonl, write_jsonl)
+                    RunLog, fill, load_config, load_env, read_jsonl, write_jsonl)
 
 THINK = re.compile(r"<think>.*?</think>", re.S)
 
@@ -54,31 +54,33 @@ def main():
     out_path = RESULTS_DIR / "judge_scores.jsonl"
     rows = {(r["trans_id"], r["judge_model"]): r for r in read_jsonl(out_path)}
     todo = 0
-    try:
-        for jn in names:
-            j = judges[jn]
-            for t in trans:
-                prompt = fill(template, SOURCE=sources[t["sent_id"]], TRANSLATION=t["hyp"] or "(empty)")
-                r = cached_chat(j["provider"], j["model_id"], prompt, cfg["generation"], budget, args.execute)
-                if r is None:
-                    todo += 1
-                    if todo == 1:
-                        print(f"[dry run] {t['trans_id']} judged by {jn}\n{prompt}\n")
-                    continue
-                p = parse(r["content"])
-                rows[(t["trans_id"], jn)] = {
-                    "trans_id": t["trans_id"], "sent_id": t["sent_id"], "model": t["model"],
-                    "judge_model": jn, "judge_size": j.get("size"), "mode": "translation_1to5",
-                    "verdict": p["verdict"] if p else None,
-                    "confidence": p["confidence"] if p else None,
-                    "reason": p["reason"] if p else r["content"][:500],
-                    "prompt_tokens": r["prompt_tokens"], "completion_tokens": r["completion_tokens"],
-                    "latency_s": r["latency_s"], "parse_ok": p is not None,
-                }
-    except BudgetExhausted:
-        print("Reached --max-new-calls; re-run to continue.")
-    finally:
-        write_jsonl(out_path, sorted(rows.values(), key=lambda r: (r["judge_model"], r["trans_id"])))
+    models = {n: judges[n]["model_id"] for n in names}
+    with RunLog("judge.py", models, budget, args.execute):
+        try:
+            for jn in names:
+                j = judges[jn]
+                for t in trans:
+                    prompt = fill(template, SOURCE=sources[t["sent_id"]], TRANSLATION=t["hyp"] or "(empty)")
+                    r = cached_chat(j["provider"], j["model_id"], prompt, cfg["generation"], budget, args.execute)
+                    if r is None:
+                        todo += 1
+                        if todo == 1:
+                            print(f"[dry run] {t['trans_id']} judged by {jn}\n{prompt}\n")
+                        continue
+                    p = parse(r["content"])
+                    rows[(t["trans_id"], jn)] = {
+                        "trans_id": t["trans_id"], "sent_id": t["sent_id"], "model": t["model"],
+                        "judge_model": jn, "judge_model_id": j["model_id"], "judge_size": j.get("size"), "mode": "translation_1to5",
+                        "verdict": p["verdict"] if p else None,
+                        "confidence": p["confidence"] if p else None,
+                        "reason": p["reason"] if p else r["content"][:500],
+                        "prompt_tokens": r["prompt_tokens"], "completion_tokens": r["completion_tokens"],
+                        "latency_s": r["latency_s"], "called_at": r["called_at"], "parse_ok": p is not None,
+                    }
+        except BudgetExhausted:
+            print("Reached --max-new-calls; re-run to continue.")
+        finally:
+            write_jsonl(out_path, sorted(rows.values(), key=lambda r: (r["judge_model"], r["trans_id"])))
 
     bad = sum(1 for r in rows.values() if not r["parse_ok"])
     print(f"New calls: {budget.used}, cached: {budget.cached}, saved: {len(rows)}/{len(names) * len(trans)}")

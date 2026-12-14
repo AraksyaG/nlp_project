@@ -21,6 +21,12 @@ and set `models_checked_on`. Use the same IDs the rest of the team uses.
 
 ## Pipeline
 
+Engineering rules this code follows: base URLs and key names live in `configs/armenian.yaml`
+(`providers`), keys in `.env`, and model IDs are pinned in the config. Package versions are pinned
+in `requirements.txt`. Calls go out one at a time with exponential backoff and jitter. Every
+translate/judge row records its exact model ID and `called_at` (UTC), and every run appends one line
+to `logs/armenian_runs.jsonl` (date, git commit, model IDs, new vs. cached calls, tokens, wall-clock).
+
 Every script is safe to re-run: API answers are cached in `logs/armenian_cache/` (hash of the
 request → response), and `--max-new-calls` caps how many *new* paid/limited calls a run makes.
 Without `--execute`, `translate.py` and `judge.py` are dry runs that only print what they would send.

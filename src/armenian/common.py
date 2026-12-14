@@ -2,7 +2,13 @@
 
 Every API call is cached on disk as <sha256 of request>.json, so re-running a script
 never pays for the same call twice (same idea as src/judge/run_judges.py).
+Base URLs and key names come from configs/armenian.yaml (providers), keys from .env.
+Every run of an API script appends one line to logs/armenian_runs.jsonl: date, git commit,
+model IDs, new/cached calls, tokens and wall-clock time.
 """
+import datetime as dt
+import subprocess
+import sys
 import hashlib
 import json
 import os
@@ -22,10 +28,18 @@ PLOTS_DIR = ROOT / "results" / "plots"
 CACHE_DIR = ROOT / "logs" / "armenian_cache"
 PROMPTS_DIR = ROOT / "prompts"
 
-PROVIDERS = {
-    "nvidia": ("https://integrate.api.nvidia.com/v1/chat/completions", "NVIDIA_API_KEY"),
-    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"),
-}
+RUN_LOG = ROOT / "logs" / "armenian_runs.jsonl"
+
+
+def now_utc():
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def provider_endpoint(provider, cfg=None):
+    """(chat completions URL, API key env var name) for a provider in the config."""
+    p = (cfg or load_config())["providers"][provider]
+    base = os.getenv(f"{provider.upper()}_BASE_URL") or p["base_url"]
+    return base.rstrip("/") + "/chat/completions", p["api_key_env"]
 
 
 def load_env(path=ROOT / ".env"):
@@ -76,12 +90,51 @@ def fill(template, **values):
 
 
 class Budget:
-    """Caps the number of NEW (uncached) API calls in one run."""
+    """Caps the number of NEW (uncached) API calls in one run and counts their cost."""
 
     def __init__(self, max_new_calls):
         self.left = max_new_calls
         self.used = 0
         self.cached = 0
+        self.prompt_tokens = 0
+        self.completion_tokens = 0
+        self.api_latency_s = 0.0
+
+
+def _git_commit():
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+                              text=True, timeout=5).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+class RunLog:
+    """Context manager: records one experiment run (date, models, calls, tokens, wall-clock)."""
+
+    def __init__(self, script, models, budget, execute):
+        self.row = {"script": script, "started_at": now_utc(), "git_commit": _git_commit(),
+                    "argv": sys.argv[1:], "execute": execute, "models": models}
+        self.budget = budget
+
+    def __enter__(self):
+        self.t0 = time.monotonic()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        b = self.budget
+        self.row.update({
+            "finished_at": now_utc(), "wall_clock_s": round(time.monotonic() - self.t0, 2),
+            "new_calls": b.used, "cached_calls": b.cached,
+            "new_prompt_tokens": b.prompt_tokens, "new_completion_tokens": b.completion_tokens,
+            "api_latency_s": round(b.api_latency_s, 2),
+            "status": "ok" if exc_type is None else exc_type.__name__,
+        })
+        if self.row["execute"] or b.cached:
+            append_jsonl(RUN_LOG, self.row)
+        print(f"Run: {b.used} new calls, {b.cached} cached, {b.prompt_tokens}+{b.completion_tokens} new tokens, "
+              f"{self.row['wall_clock_s']} s wall-clock (logged to {RUN_LOG.relative_to(ROOT)})")
+        return False
 
 
 class BudgetExhausted(Exception):
@@ -100,11 +153,12 @@ def _post(url, key, payload, timeout):
 
 
 def cached_chat(provider, model_id, prompt, gen, budget, execute):
-    """Return {"content", "prompt_tokens", "completion_tokens", "latency_s", "cached", "request_hash"}.
+    """Return {"content", "prompt_tokens", "completion_tokens", "latency_s", "called_at", "cached",
+    "request_hash"}.
 
     Without execute=True only cached answers are returned; uncached ones return None.
     """
-    url, key_name = PROVIDERS[provider]
+    url, key_name = provider_endpoint(provider)
     payload = {
         "model": model_id,
         "temperature": gen.get("temperature", 0),
@@ -147,13 +201,17 @@ def cached_chat(provider, model_id, prompt, gen, budget, execute):
                 raise SystemExit(f"{provider} returned HTTP {exc.code}: {body}") from exc
             except (urllib.error.URLError, TimeoutError) as exc:
                 if attempt < retries:
-                    time.sleep(min(60, 2 ** attempt))
+                    time.sleep(min(60, 2 ** attempt) + random.random())
                     continue
                 raise SystemExit(f"Network error: {exc}") from exc
-        raw = {"response": response, "latency_s": time.monotonic() - start}
+        raw = {"response": response, "latency_s": time.monotonic() - start, "called_at": now_utc()}
         cache_file.write_text(json.dumps(raw, ensure_ascii=False))
         budget.left -= 1
         budget.used += 1
+        usage = response.get("usage") or {}
+        budget.prompt_tokens += usage.get("prompt_tokens") or 0
+        budget.completion_tokens += usage.get("completion_tokens") or 0
+        budget.api_latency_s += raw["latency_s"]
         was_cached = False
         time.sleep(gen.get("sleep_between_s", 0))
 
@@ -165,6 +223,7 @@ def cached_chat(provider, model_id, prompt, gen, budget, execute):
         "prompt_tokens": usage.get("prompt_tokens"),
         "completion_tokens": usage.get("completion_tokens"),
         "latency_s": raw["latency_s"],
+        "called_at": raw.get("called_at"),
         "cached": was_cached,
         "request_hash": digest,
     }
