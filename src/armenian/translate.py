@@ -12,7 +12,7 @@ import argparse
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from common import (DATA_DIR, PROMPTS_DIR, Budget, BudgetExhausted, cached_chat,
+from common import (ApiError, DATA_DIR, PROMPTS_DIR, Budget, BudgetExhausted, cached_chat,
                     RunLog, fill, load_config, load_env, read_jsonl, write_jsonl)
 
 THINK = re.compile(r"<(think|thought)>.*?</\1>", re.S)  # Nemotron <think>, Gemma <thought>
@@ -65,6 +65,7 @@ def main():
             "completion_tokens": r["completion_tokens"], "latency_s": r["latency_s"], "called_at": r["called_at"],
         }
 
+    failed = []
     models = {n: translators[n]["model_id"] for n in names}
     with RunLog("translate.py", models, budget, args.execute):
         try:
@@ -83,7 +84,11 @@ def main():
                     futures = [pool.submit(translate_one, name, t, gen, s) for s in sents]
                     try:
                         for done, fut in enumerate(as_completed(futures), 1):
-                            row = fut.result()
+                            try:
+                                row = fut.result()
+                            except ApiError as exc:
+                                failed.append(str(exc))
+                                continue
                             if row is None:
                                 missing += 1
                                 continue
@@ -100,6 +105,8 @@ def main():
         finally:
             save()
 
+    if failed:
+        print(f"WARNING {len(failed)} calls failed after all retries (re-run to retry them), e.g. {failed[0]}")
     empty = [r["trans_id"] for r in rows.values() if not r["hyp"]]
     print(f"New calls: {budget.used}, cached: {budget.cached}, saved rows: {len(rows)}/{len(names) * len(sents)}")
     if not args.execute:

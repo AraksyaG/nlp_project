@@ -13,7 +13,7 @@ import json
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from common import (DATA_DIR, PROMPTS_DIR, RESULTS_DIR, Budget, BudgetExhausted, cached_chat,
+from common import (ApiError, DATA_DIR, PROMPTS_DIR, RESULTS_DIR, Budget, BudgetExhausted, cached_chat,
                     RunLog, fill, load_config, load_env, read_jsonl, write_jsonl)
 
 THINK = re.compile(r"<(think|thought)>.*?</\1>", re.S)  # Nemotron <think>, Gemma <thought>
@@ -75,6 +75,7 @@ def main():
             "latency_s": r["latency_s"], "called_at": r["called_at"], "parse_ok": p is not None,
         }
 
+    failed = []
     models = {n: judges[n]["model_id"] for n in names}
     with RunLog("judge.py", models, budget, args.execute):
         try:
@@ -86,7 +87,11 @@ def main():
                     futures = [pool.submit(judge_one, jn, j, gen, t) for t in trans]
                     try:
                         for done, fut in enumerate(as_completed(futures), 1):
-                            prompt, row = fut.result()
+                            try:
+                                prompt, row = fut.result()
+                            except ApiError as exc:
+                                failed.append(str(exc))
+                                continue
                             if row is None:
                                 todo += 1
                                 if todo == 1:
@@ -105,6 +110,8 @@ def main():
         finally:
             save()
 
+    if failed:
+        print(f"WARNING {len(failed)} calls failed after all retries (re-run to retry them), e.g. {failed[0]}")
     bad = sum(1 for r in rows.values() if not r["parse_ok"])
     print(f"New calls: {budget.used}, cached: {budget.cached}, saved: {len(rows)}/{len(names) * len(trans)}")
     if not args.execute:

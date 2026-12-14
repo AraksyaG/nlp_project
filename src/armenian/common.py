@@ -143,6 +143,10 @@ class BudgetExhausted(Exception):
     pass
 
 
+class ApiError(Exception):
+    """A call still failed after all retries; scripts skip that item and go on (re-run to retry it)."""
+
+
 def usage_tokens(response):
     """(prompt_tokens, completion_tokens). Google AI Studio leaves Gemma's thought tokens out of
     completion_tokens but counts them in total_tokens, so completion = total - prompt when larger."""
@@ -215,12 +219,12 @@ def cached_chat(provider, model_id, prompt, gen, budget, execute, extra=None):
                     time.sleep(wait)
                     continue
                 body = exc.read().decode("utf-8", "replace")[:300]
-                raise SystemExit(f"{provider} returned HTTP {exc.code}: {body}") from exc
+                raise ApiError(f"{provider} HTTP {exc.code}: {body[:150]}") from exc
             except (urllib.error.URLError, TimeoutError) as exc:
                 if attempt < retries:
                     time.sleep(min(60, 2 ** attempt) + random.random())
                     continue
-                raise SystemExit(f"Network error: {exc}") from exc
+                raise ApiError(f"Network error: {exc}") from exc
         raw = {"response": response, "latency_s": time.monotonic() - start, "called_at": now_utc()}
         cache_file.write_text(json.dumps(raw, ensure_ascii=False))
         pt, ct = usage_tokens(response)
