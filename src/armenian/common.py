@@ -9,6 +9,7 @@ model IDs, new/cached calls, tokens and wall-clock time.
 import datetime as dt
 import subprocess
 import sys
+import threading
 import hashlib
 import json
 import os
@@ -99,6 +100,7 @@ class Budget:
         self.prompt_tokens = 0
         self.completion_tokens = 0
         self.api_latency_s = 0.0
+        self.lock = threading.Lock()  # judge.py sends calls from several threads
 
 
 def _git_commit():
@@ -175,15 +177,18 @@ def cached_chat(provider, model_id, prompt, gen, budget, execute, extra=None):
 
     if cache_file.exists():
         raw = json.loads(cache_file.read_text())
-        budget.cached += 1
+        with budget.lock:
+            budget.cached += 1
         was_cached = True
     else:
         if not execute:
             return None
         if model_id.startswith("TODO"):
             raise SystemExit(f"Pin the model ID in {CONFIG_PATH} first (found {model_id})")
-        if budget.left <= 0:
-            raise BudgetExhausted
+        with budget.lock:  # reserve one call of the budget
+            if budget.left <= 0:
+                raise BudgetExhausted
+            budget.left -= 1
         key = os.getenv(key_name)
         if not key:
             raise SystemExit(f"Missing {key_name} in .env; no API calls made")
@@ -208,12 +213,12 @@ def cached_chat(provider, model_id, prompt, gen, budget, execute, extra=None):
                 raise SystemExit(f"Network error: {exc}") from exc
         raw = {"response": response, "latency_s": time.monotonic() - start, "called_at": now_utc()}
         cache_file.write_text(json.dumps(raw, ensure_ascii=False))
-        budget.left -= 1
-        budget.used += 1
         usage = response.get("usage") or {}
-        budget.prompt_tokens += usage.get("prompt_tokens") or 0
-        budget.completion_tokens += usage.get("completion_tokens") or 0
-        budget.api_latency_s += raw["latency_s"]
+        with budget.lock:
+            budget.used += 1
+            budget.prompt_tokens += usage.get("prompt_tokens") or 0
+            budget.completion_tokens += usage.get("completion_tokens") or 0
+            budget.api_latency_s += raw["latency_s"]
         was_cached = False
         time.sleep(gen.get("sleep_between_s", 0))
 

@@ -29,17 +29,19 @@ translators:
 
 # The 3 judges rate translations 1-5. Judges keep the provider's default reasoning (as in
 # src/judge/run_judges.py), so they get a larger token budget (test: ~3.7k tokens per judgment) for reasoning + the JSON answer.
+# reasoning_effort "low" was tested on 2026-12-14 and did not shorten the reasoning (lightning 2.0k -> 2.7k
+# tokens, ultra 0.5k -> 0.8k), so it is not used. Thinking off would be ~10x faster but changes the judge.
 judges:
-  nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", size: large, generation: {max_tokens: 8192}}
+  nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", size: large, generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300}}
   gemma-4-31b:            {provider: openrouter, model_id: "google/gemma-4-31b-it:free", size: medium, generation: {max_tokens: 8192}}
-  nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", size: small, generation: {max_tokens: 8192}}
+  nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", size: small, generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300}}
 
 generation:
   temperature: 0
   max_tokens: 512
   timeout_s: 120
   retries: 5          # exponential backoff with jitter on 429/5xx/network errors
-  # Concurrency is 1: calls are sent one at a time, so free tiers don't reject bursts.
+  concurrency: 1      # parallel requests per model (judge.py only); NVIDIA judges use 3
   sleep_between_s: 1.0
 
 human_rating:
