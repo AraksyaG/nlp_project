@@ -6,15 +6,16 @@ Real run, capped (safe to re-run: cached calls are free and skipped):
   python src/armenian/translate.py --execute --max-new-calls 50
   python src/armenian/translate.py --execute --models gemma-4-26b --max-new-calls 100
 Writes data/armenian/translations.jsonl:
-  {trans_id, sent_id, model, model_id, hyp, raw_output, prompt_tokens, completion_tokens, latency_s, called_at}
+  {trans_id, sent_id, model, model_id, provider, hyp, raw_output, prompt_tokens, completion_tokens, latency_s, called_at}
 """
 import argparse
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from common import (DATA_DIR, PROMPTS_DIR, Budget, BudgetExhausted, cached_chat,
                     RunLog, fill, load_config, load_env, read_jsonl, write_jsonl)
 
-THINK = re.compile(r"<think>.*?</think>", re.S)
+THINK = re.compile(r"<(think|thought)>.*?</\1>", re.S)  # Nemotron <think>, Gemma <thought>
 LABEL = re.compile(r"^(armenian( translation)?|translation|հայերեն)\s*[:：]\s*", re.I)
 
 
@@ -49,36 +50,55 @@ def main():
     out_path = DATA_DIR / "translations.jsonl"
     rows = {r["trans_id"]: r for r in read_jsonl(out_path)}
     missing = 0
+    save = lambda: write_jsonl(out_path, sorted(rows.values(), key=lambda r: (order.get(r["model"], 99), r["sent_id"])))
+    order = {n: i for i, n in enumerate(translators)}
+
+    def translate_one(name, t, gen, s):
+        r = cached_chat(t["provider"], t["model_id"], fill(template, SOURCE=s["src"]), gen, budget,
+                        args.execute, t.get("extra"))
+        if r is None:
+            return None
+        return {
+            "trans_id": f"{s['sent_id']}_{name}", "sent_id": s["sent_id"], "model": name,
+            "model_id": t["model_id"], "provider": t["provider"], "hyp": clean(r["content"]),
+            "raw_output": r["content"], "prompt_tokens": r["prompt_tokens"],
+            "completion_tokens": r["completion_tokens"], "latency_s": r["latency_s"], "called_at": r["called_at"],
+        }
+
     models = {n: translators[n]["model_id"] for n in names}
     with RunLog("translate.py", models, budget, args.execute):
         try:
             for name in names:
                 t = translators[name]
-                for s in sents:
-                    tid = f"{s['sent_id']}_{name}"
-                    prompt = fill(template, SOURCE=s["src"])
-                    if not args.execute and tid not in rows:
-                        missing += 1
-                        if missing <= 2:
-                            print(f"[dry run] {tid} via {t['provider']}:{t['model_id']}\n{prompt}\n")
-                        continue
-                    r = cached_chat(t["provider"], t["model_id"], prompt,
-                                    {**cfg["generation"], **t.get("generation", {})}, budget, args.execute,
-                                    t.get("extra"))
-                    if r is None:
-                        missing += 1
-                        continue
-                    rows[tid] = {
-                        "trans_id": tid, "sent_id": s["sent_id"], "model": name,
-                        "model_id": t["model_id"], "hyp": clean(r["content"]),
-                        "raw_output": r["content"], "prompt_tokens": r["prompt_tokens"],
-                        "completion_tokens": r["completion_tokens"], "latency_s": r["latency_s"], "called_at": r["called_at"],
-                    }
+                gen = {**cfg["generation"], **t.get("generation", {})}
+                if not args.execute:
+                    todo = [s for s in sents if f"{s['sent_id']}_{name}" not in rows]
+                    missing += len(todo)
+                    if todo and missing == len(todo):
+                        print(f"[dry run] {todo[0]['sent_id']}_{name} via {t['provider']}:{t['model_id']}\n"
+                              f"{fill(template, SOURCE=todo[0]['src'])}\n")
+                    continue
+                # concurrency: parallel requests to this model (config; 1 = one at a time)
+                with ThreadPoolExecutor(max_workers=gen.get("concurrency", 1)) as pool:
+                    futures = [pool.submit(translate_one, name, t, gen, s) for s in sents]
+                    try:
+                        for done, fut in enumerate(as_completed(futures), 1):
+                            row = fut.result()
+                            if row is None:
+                                missing += 1
+                                continue
+                            rows[row["trans_id"]] = row
+                            if done % 25 == 0:
+                                save()
+                                print(f"  {name}: {done}/{len(sents)}")
+                    except BudgetExhausted:
+                        for f in futures:
+                            f.cancel()
+                        raise
         except BudgetExhausted:
             print("Reached --max-new-calls; re-run to continue.")
         finally:
-            order = {n: i for i, n in enumerate(translators)}
-            write_jsonl(out_path, sorted(rows.values(), key=lambda r: (order.get(r["model"], 99), r["sent_id"])))
+            save()
 
     empty = [r["trans_id"] for r in rows.values() if not r["hyp"]]
     print(f"New calls: {budget.used}, cached: {budget.cached}, saved rows: {len(rows)}/{len(names) * len(sents)}")

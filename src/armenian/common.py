@@ -143,6 +143,16 @@ class BudgetExhausted(Exception):
     pass
 
 
+def usage_tokens(response):
+    """(prompt_tokens, completion_tokens). Google AI Studio leaves Gemma's thought tokens out of
+    completion_tokens but counts them in total_tokens, so completion = total - prompt when larger."""
+    u = response.get("usage") or {}
+    pt, ct, tot = u.get("prompt_tokens"), u.get("completion_tokens"), u.get("total_tokens")
+    if pt is not None and tot is not None and tot - pt > (ct or 0):
+        ct = tot - pt
+    return pt, ct
+
+
 def _post(url, key, payload, timeout):
     req = urllib.request.Request(
         url,
@@ -213,22 +223,22 @@ def cached_chat(provider, model_id, prompt, gen, budget, execute, extra=None):
                 raise SystemExit(f"Network error: {exc}") from exc
         raw = {"response": response, "latency_s": time.monotonic() - start, "called_at": now_utc()}
         cache_file.write_text(json.dumps(raw, ensure_ascii=False))
-        usage = response.get("usage") or {}
+        pt, ct = usage_tokens(response)
         with budget.lock:
             budget.used += 1
-            budget.prompt_tokens += usage.get("prompt_tokens") or 0
-            budget.completion_tokens += usage.get("completion_tokens") or 0
+            budget.prompt_tokens += pt or 0
+            budget.completion_tokens += ct or 0
             budget.api_latency_s += raw["latency_s"]
         was_cached = False
         time.sleep(gen.get("sleep_between_s", 0))
 
     resp = raw["response"]
-    usage = resp.get("usage") or {}
+    pt, ct = usage_tokens(resp)
     content = resp["choices"][0]["message"].get("content") or ""
     return {
         "content": content,
-        "prompt_tokens": usage.get("prompt_tokens"),
-        "completion_tokens": usage.get("completion_tokens"),
+        "prompt_tokens": pt,
+        "completion_tokens": ct,
         "latency_s": raw["latency_s"],
         "called_at": raw.get("called_at"),
         "cached": was_cached,

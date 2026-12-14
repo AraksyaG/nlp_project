@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from common import (DATA_DIR, PROMPTS_DIR, RESULTS_DIR, Budget, BudgetExhausted, cached_chat,
                     RunLog, fill, load_config, load_env, read_jsonl, write_jsonl)
 
-THINK = re.compile(r"<think>.*?</think>", re.S)
+THINK = re.compile(r"<(think|thought)>.*?</\1>", re.S)  # Nemotron <think>, Gemma <thought>
 
 
 def parse(content):

@@ -16,6 +16,7 @@ data:
 providers:
   nvidia:     {base_url: "https://integrate.api.nvidia.com/v1", api_key_env: NVIDIA_API_KEY}
   openrouter: {base_url: "https://openrouter.ai/api/v1",        api_key_env: OPENROUTER_API_KEY}
+  google:     {base_url: "https://generativelanguage.googleapis.com/v1beta/openai", api_key_env: GEMINI_API_KEY}
 
 # Optional per model: `extra` = model-specific request fields, `generation` = overrides of the
 # generation block below.
@@ -24,7 +25,10 @@ providers:
 # 7/10 test translations came back empty (test run 2026-12-14).
 translators:
   nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", extra: {chat_template_kwargs: {enable_thinking: false}}}
-  gemma-4-26b:            {provider: openrouter, model_id: "google/gemma-4-26b-a4b-it:free"}
+  # Gemma runs on Google AI Studio (free tier): OpenRouter :free gave 3/100 calls in 2 h (429s, 50/day cap).
+  # Gemma's thinking can't be turned off there (thinking budget/level "not supported"), and thought
+  # tokens count against max_tokens (up to 3.7k in a test), hence 8192. Fallback: provider openrouter, "google/gemma-4-26b-a4b-it:free".
+  gemma-4-26b:            {provider: google, model_id: "gemma-4-26b-a4b-it", generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300}}
   nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", extra: {chat_template_kwargs: {enable_thinking: false}}}
 
 # The 3 judges rate translations 1-5. Judges keep the provider's default reasoning (as in
@@ -33,7 +37,7 @@ translators:
 # tokens, ultra 0.5k -> 0.8k), so it is not used. Thinking off would be ~10x faster but changes the judge.
 judges:
   nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", size: large, generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300}}
-  gemma-4-31b:            {provider: openrouter, model_id: "google/gemma-4-31b-it:free", size: medium, generation: {max_tokens: 8192}}
+  gemma-4-31b:            {provider: google, model_id: "gemma-4-31b-it", size: medium, generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300}}
   nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", size: small, generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300}}
 
 generation:
@@ -41,7 +45,7 @@ generation:
   max_tokens: 512
   timeout_s: 120
   retries: 5          # exponential backoff with jitter on 429/5xx/network errors
-  concurrency: 1      # parallel requests per model (judge.py only); NVIDIA judges use 3
+  concurrency: 1      # parallel requests per model; NVIDIA judges and Gemma use 3
   sleep_between_s: 1.0
 
 human_rating:
