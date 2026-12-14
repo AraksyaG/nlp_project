@@ -56,6 +56,10 @@ model at a time, e.g. to split work across keys or providers with different rate
   order. Set `raters`, `design` and `n_items` in `configs/armenian.yaml` (`pairs` = 4 raters in 2 pairs).
 - To add a rater later, raise `raters` (or pass `--raters 4`) and re-run `rating_sheet.py`: it adds the
   new sheet and never overwrites existing ones. `analyze.py` uses whatever `rater_*.csv` files exist.
+- Models can be added later as a separate sheet over the same sentences, e.g. Nemotron now and
+  Gemma later: `--models nemotron-3.5-lightning nemotron-3-ultra`, then
+  `--models gemma-4-26b --part gemma` (writes `rater_N_gemma.csv`).
+- `data/armenian/human/` is gitignored, so raters with repo access can't see `key.csv`.
 - Each sheet starts with GUIDE rows (the 1–5 scale); raters leave them as they are.
 - Send a rater only their `rater_N.csv` + `INSTRUCTIONS.txt` (never `key.csv`). They fill the `score`
   column (1–5). Save the filled file back under the same name. It opens in Excel/Google Sheets.

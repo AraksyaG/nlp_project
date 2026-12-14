@@ -11,6 +11,7 @@ results/armenian/chrf.jsonl. Writes into results/armenian/:
 - plots: results/plots/armenian_spearman.png
 """
 import csv
+import re
 from collections import defaultdict
 
 import numpy as np
@@ -91,7 +92,7 @@ def read_ratings(human_dir):
     key = {r["item_id"]: r for r in csv.DictReader((human_dir / "key.csv").open(encoding="utf-8"))}
     ratings = defaultdict(dict)  # trans_id -> {rater: score}
     for path in sorted(human_dir.glob("rater_*.csv")):
-        rater = path.stem
+        rater = re.match(r"rater_\d+", path.stem).group(0)  # rater_2_gemma.csv -> rater_2
         for row in csv.DictReader(path.open(encoding="utf-8-sig")):
             s = (row.get("score") or "").strip()
             if row["item_id"] not in key or not s:  # skips the GUIDE rows
