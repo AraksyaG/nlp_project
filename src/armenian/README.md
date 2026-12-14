@@ -34,7 +34,7 @@ Without `--execute`, `translate.py` and `judge.py` are dry runs that only print 
 | Step | Command | Output |
 |---|---|---|
 | 1. Sample 100 FLORES-200 devtest sentences (seed 0) | `python src/armenian/get_flores.py` | `data/armenian/flores_sample.jsonl` |
-| 2. Translate with the 3 agent models (300 calls) | `python src/armenian/translate.py --execute --max-new-calls 50` (repeat) | `data/armenian/translations.jsonl` |
+| 2. Translate with the 3 agent models (300 calls) | `python src/armenian/translate.py --execute --max-new-calls 50` (repeat; `--limit 5` for a quick test) | `data/armenian/translations.jsonl` |
 | 3. chrF vs. reference | `python src/armenian/chrf.py` | `results/armenian/chrf.jsonl`, `chrf_by_model.csv` |
 | 4. Export human rating sheets | `python src/armenian/rating_sheet.py` (`--raters 4` for two pairs) | `data/armenian/human/rater_N.csv`, `key.csv` |
 | 5. 3 judges rate 1–5 (900 calls) | `python src/armenian/judge.py --execute --max-new-calls 100` (repeat) | `results/armenian/judge_scores.jsonl` |

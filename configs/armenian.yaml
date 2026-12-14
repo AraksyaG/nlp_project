@@ -1,7 +1,7 @@
 # Config for the Armenian (En->Hy) translation study (role C).
 # Pin exact model IDs from the live provider model lists and record the date checked.
 # Keys are NEVER stored here: they come from .env (NVIDIA_API_KEY / OPENROUTER_API_KEY).
-models_checked_on: "2026-12-14"   # update when you pin the IDs
+models_checked_on: "2026-12-14"   # IDs checked against the NVIDIA and OpenRouter model lists
 
 data:
   flores_url: "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz"
@@ -17,17 +17,22 @@ providers:
   nvidia:     {base_url: "https://integrate.api.nvidia.com/v1", api_key_env: NVIDIA_API_KEY}
   openrouter: {base_url: "https://openrouter.ai/api/v1",        api_key_env: OPENROUTER_API_KEY}
 
-# The 3 agent models translate. short name -> provider + exact model id
+# Optional per model: `extra` = model-specific request fields, `generation` = overrides of the
+# generation block below.
+# The 3 agent models translate. short name -> provider + exact model id.
+# Nemotron reasoning is off for translation: with it on, the reasoning used up max_tokens and
+# 7/10 test translations came back empty (test run 2026-12-14).
 translators:
-  nemotron-3.5-lightning: {provider: nvidia, model_id: "TODO_PIN_ID"}
-  gemma-4-26b:            {provider: openrouter, model_id: "TODO_PIN_ID"}
-  nemotron-3-ultra:       {provider: nvidia, model_id: "TODO_PIN_ID"}
+  nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", extra: {chat_template_kwargs: {enable_thinking: false}}}
+  gemma-4-26b:            {provider: openrouter, model_id: "google/gemma-4-26b-a4b-it:free"}
+  nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", extra: {chat_template_kwargs: {enable_thinking: false}}}
 
-# The 3 judges rate translations 1-5.
+# The 3 judges rate translations 1-5. Judges keep the provider's default reasoning (as in
+# src/judge/run_judges.py), so they get a larger token budget for reasoning + the JSON answer.
 judges:
-  nemotron-3-ultra:       {provider: nvidia, model_id: "TODO_PIN_ID", size: large}
-  gemma-4-31b:            {provider: openrouter, model_id: "TODO_PIN_ID", size: medium}
-  nemotron-3.5-lightning: {provider: nvidia, model_id: "TODO_PIN_ID", size: small}
+  nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", size: large, generation: {max_tokens: 4096}}
+  gemma-4-31b:            {provider: openrouter, model_id: "google/gemma-4-31b-it:free", size: medium, generation: {max_tokens: 4096}}
+  nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", size: small, generation: {max_tokens: 4096}}
 
 generation:
   temperature: 0
@@ -43,7 +48,8 @@ human_rating:
 
 # USD per 1M tokens, for the cost table. Free tier = 0; also fill the paid list price
 # from the provider page so the table can show "what it would cost".
+# List prices: OpenRouter paid endpoints, checked 2026-12-14.
 prices_per_million:
-  nemotron-3-ultra:       {input: 0.0, output: 0.0, list_input: null, list_output: null}
-  gemma-4-31b:            {input: 0.0, output: 0.0, list_input: null, list_output: null}
-  nemotron-3.5-lightning: {input: 0.0, output: 0.0, list_input: null, list_output: null}
+  nemotron-3-ultra:       {input: 0.0, output: 0.0, list_input: 0.30, list_output: 1.20}
+  gemma-4-31b:            {input: 0.0, output: 0.0, list_input: 0.20, list_output: 0.40}
+  nemotron-3.5-lightning: {input: 0.0, output: 0.0, list_input: 0.02, list_output: 0.09}

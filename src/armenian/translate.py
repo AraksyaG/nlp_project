@@ -34,11 +34,13 @@ def main():
     ap.add_argument("--execute", action="store_true")
     ap.add_argument("--max-new-calls", type=int, default=10)
     ap.add_argument("--models", nargs="*", help="subset of translator names")
+    ap.add_argument("--limit", type=int, help="only the first N sentences (quick test)")
     args = ap.parse_args()
 
     sents = read_jsonl(DATA_DIR / "flores_sample.jsonl")
     if not sents:
         raise SystemExit("Run get_flores.py first")
+    sents = sents[:args.limit] if args.limit else sents
     template = (PROMPTS_DIR / "translation_agent.txt").read_text(encoding="utf-8")
     translators = cfg["translators"]
     names = args.models or list(translators)
@@ -60,7 +62,9 @@ def main():
                         if missing <= 2:
                             print(f"[dry run] {tid} via {t['provider']}:{t['model_id']}\n{prompt}\n")
                         continue
-                    r = cached_chat(t["provider"], t["model_id"], prompt, cfg["generation"], budget, args.execute)
+                    r = cached_chat(t["provider"], t["model_id"], prompt,
+                                    {**cfg["generation"], **t.get("generation", {})}, budget, args.execute,
+                                    t.get("extra"))
                     if r is None:
                         missing += 1
                         continue

@@ -61,7 +61,9 @@ def main():
                 j = judges[jn]
                 for t in trans:
                     prompt = fill(template, SOURCE=sources[t["sent_id"]], TRANSLATION=t["hyp"] or "(empty)")
-                    r = cached_chat(j["provider"], j["model_id"], prompt, cfg["generation"], budget, args.execute)
+                    r = cached_chat(j["provider"], j["model_id"], prompt,
+                                    {**cfg["generation"], **j.get("generation", {})}, budget, args.execute,
+                                    j.get("extra"))
                     if r is None:
                         todo += 1
                         if todo == 1:

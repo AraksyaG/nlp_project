@@ -103,7 +103,7 @@ class Budget:
 
 def _git_commit():
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+        return subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True,
                               text=True, timeout=5).stdout.strip() or None
     except (OSError, subprocess.SubprocessError):
         return None
@@ -152,11 +152,12 @@ def _post(url, key, payload, timeout):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def cached_chat(provider, model_id, prompt, gen, budget, execute):
+def cached_chat(provider, model_id, prompt, gen, budget, execute, extra=None):
     """Return {"content", "prompt_tokens", "completion_tokens", "latency_s", "called_at", "cached",
     "request_hash"}.
 
     Without execute=True only cached answers are returned; uncached ones return None.
+    `extra` holds model-specific payload fields from the config (e.g. turning reasoning off).
     """
     url, key_name = provider_endpoint(provider)
     payload = {
@@ -164,6 +165,7 @@ def cached_chat(provider, model_id, prompt, gen, budget, execute):
         "temperature": gen.get("temperature", 0),
         "max_tokens": gen.get("max_tokens", 512),
         "messages": [{"role": "user", "content": prompt}],
+        **(extra or {}),
     }
     digest = hashlib.sha256(
         json.dumps({"provider": provider, "url": url, "payload": payload}, sort_keys=True).encode()
