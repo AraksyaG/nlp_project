@@ -1,0 +1,29 @@
+Sensitivity check: analyze.py --include-all (keeps rater_1_gemma, which the main analysis excludes)
+Run date: 2026-12-15 (UTC; 2026-12-15 22:19 UTC)
+Command: python src/armenian/analyze.py --include-all
+Git commit: 5c31b9611864458027a50633d42ea3cb6e906c53 (branch elina/armenian)
+(Armenian code, config and inputs are identical at origin/main 1bfd408.)
+Python: Python 3.14.7
+numpy 2.5.5 | scipy 1.18.1 | openpyxl 3.1.5 | matplotlib 3.11.2
+Inputs: cached results only (judge_scores.jsonl, chrf.jsonl, human sheets); no API calls.
+CSV/plot outputs of this run: results/armenian/sensitivity_include_all/ (main results files left unchanged)
+
+---- stdout ----
+Raters rater_1~rater_2: n=145 rho=0.869 [0.810,0.915] qwk=0.807 exact=0.43
+Raters rater_1~rater_3: n=146 rho=0.780 [0.707,0.837] qwk=0.746 exact=0.39
+Raters rater_1~rater_4: n=146 rho=0.750 [0.652,0.830] qwk=0.740 exact=0.42
+Raters rater_2~rater_3: n=149 rho=0.802 [0.730,0.859] qwk=0.779 exact=0.54
+Raters rater_2~rater_4: n=149 rho=0.824 [0.763,0.870] qwk=0.790 exact=0.48
+Raters rater_3~rater_4: n=150 rho=0.762 [0.676,0.835] qwk=0.760 exact=0.52
+Krippendorff's alpha (ordinal, 4 raters): 0.768 [0.708,0.812] on 150 items
+150 items with >= 2 human ratings
+judge:gemma-4-31b                vs human_mean n=147 rho=0.904 [0.875,0.924]
+judge:nemotron-3-ultra           vs human_mean n=147 rho=0.777 [0.690,0.843]
+judge:nemotron-3.5-lightning     vs human_mean n=117 rho=0.524 [0.373,0.660]
+judge:ensemble_mean              vs human_mean n=112 rho=0.877 [0.825,0.911]
+chrF                             vs human_mean n=150 rho=0.793 [0.718,0.852]
+judge:gemma-4-31b                vs chrF       n=294 rho=0.747 [0.693,0.794]
+judge:nemotron-3-ultra           vs chrF       n=294 rho=0.668 [0.588,0.733]
+judge:nemotron-3.5-lightning     vs chrF       n=235 rho=0.494 [0.386,0.594]
+judge:ensemble_mean              vs chrF       n=226 rho=0.747 [0.678,0.805]
+Saved results/plots/armenian_spearman.png
