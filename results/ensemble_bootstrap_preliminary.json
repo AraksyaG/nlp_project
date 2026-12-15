@@ -1,0 +1,654 @@
+{
+  "design": "Complete-case cohort across all 3 judges and both modes; majority vote within mode; ensemble confidence = winning vote fraction (heuristic, not calibrated probability); percentile 95% task-cluster bootstrap stratified by environment; accuracy differences paired on identical resamples.",
+  "bootstrap_replicates": 2000,
+  "seed": 0,
+  "total_trajectories": 501,
+  "coverage": {
+    "Lightning/pointwise": 298,
+    "Lightning/rubric": 297,
+    "Ultra/pointwise": 288,
+    "Ultra/rubric": 289,
+    "Gemma31/pointwise": 298,
+    "Gemma31/rubric": 297
+  },
+  "matched_n": 286,
+  "matched_ids": [
+    "aime_0000_nemotron-3.5-lightning-30b-a3b",
+    "aime_0001_nemotron-3.5-lightning-30b-a3b",
+    "aime_0002_nemotron-3.5-lightning-30b-a3b",
+    "aime_0003_nemotron-3.5-lightning-30b-a3b",
+    "aime_0004_nemotron-3.5-lightning-30b-a3b",
+    "aime_0005_nemotron-3.5-lightning-30b-a3b",
+    "aime_0006_nemotron-3.5-lightning-30b-a3b",
+    "aime_0007_nemotron-3.5-lightning-30b-a3b",
+    "aime_0010_nemotron-3.5-lightning-30b-a3b",
+    "aime_0013_nemotron-3.5-lightning-30b-a3b",
+    "aime_0015_nemotron-3.5-lightning-30b-a3b",
+    "aime_0018_nemotron-3.5-lightning-30b-a3b",
+    "aime_0019_nemotron-3.5-lightning-30b-a3b",
+    "aime_0021_nemotron-3.5-lightning-30b-a3b",
+    "aime_0024_nemotron-3.5-lightning-30b-a3b",
+    "aime_0026_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0000_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0001_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0002_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0003_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0004_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0005_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0006_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0007_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0008_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0009_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0010_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0011_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0012_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0013_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0014_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0015_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0016_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0017_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0018_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0019_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0020_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0021_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0022_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0023_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0024_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0025_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0026_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0027_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0028_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0029_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0030_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0031_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0032_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0033_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0034_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0035_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0036_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0037_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0038_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0039_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0040_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0041_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0042_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0043_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0044_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0045_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0046_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0047_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0048_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0049_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0050_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0051_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0052_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0053_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0054_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0055_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0056_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0057_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0058_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0059_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0060_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0061_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0062_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0063_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0064_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0065_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0066_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0067_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0068_nemotron-3.5-lightning-30b-a3b",
+    "gsm_0069_nemotron-3.5-lightning-30b-a3b",
+    "wp_0000_nemotron-3-ultra-550b-a55b",
+    "wp_0000_nemotron-3.5-lightning-30b-a3b",
+    "wp_0001_nemotron-3-ultra-550b-a55b",
+    "wp_0001_nemotron-3.5-lightning-30b-a3b",
+    "wp_0002_nemotron-3-ultra-550b-a55b",
+    "wp_0002_nemotron-3.5-lightning-30b-a3b",
+    "wp_0003_nemotron-3-ultra-550b-a55b",
+    "wp_0003_nemotron-3.5-lightning-30b-a3b",
+    "wp_0004_nemotron-3-ultra-550b-a55b",
+    "wp_0004_nemotron-3.5-lightning-30b-a3b",
+    "wp_0005_nemotron-3-ultra-550b-a55b",
+    "wp_0005_nemotron-3.5-lightning-30b-a3b",
+    "wp_0006_nemotron-3-ultra-550b-a55b",
+    "wp_0006_nemotron-3.5-lightning-30b-a3b",
+    "wp_0007_nemotron-3-ultra-550b-a55b",
+    "wp_0007_nemotron-3.5-lightning-30b-a3b",
+    "wp_0008_nemotron-3-ultra-550b-a55b",
+    "wp_0008_nemotron-3.5-lightning-30b-a3b",
+    "wp_0009_nemotron-3-ultra-550b-a55b",
+    "wp_0009_nemotron-3.5-lightning-30b-a3b",
+    "wp_0010_nemotron-3-ultra-550b-a55b",
+    "wp_0010_nemotron-3.5-lightning-30b-a3b",
+    "wp_0011_nemotron-3-ultra-550b-a55b",
+    "wp_0011_nemotron-3.5-lightning-30b-a3b",
+    "wp_0012_nemotron-3-ultra-550b-a55b",
+    "wp_0012_nemotron-3.5-lightning-30b-a3b",
+    "wp_0013_nemotron-3-ultra-550b-a55b",
+    "wp_0013_nemotron-3.5-lightning-30b-a3b",
+    "wp_0014_nemotron-3-ultra-550b-a55b",
+    "wp_0014_nemotron-3.5-lightning-30b-a3b",
+    "wp_0015_nemotron-3-ultra-550b-a55b",
+    "wp_0015_nemotron-3.5-lightning-30b-a3b",
+    "wp_0016_nemotron-3-ultra-550b-a55b",
+    "wp_0016_nemotron-3.5-lightning-30b-a3b",
+    "wp_0017_nemotron-3-ultra-550b-a55b",
+    "wp_0017_nemotron-3.5-lightning-30b-a3b",
+    "wp_0018_nemotron-3-ultra-550b-a55b",
+    "wp_0018_nemotron-3.5-lightning-30b-a3b",
+    "wp_0019_nemotron-3-ultra-550b-a55b",
+    "wp_0019_nemotron-3.5-lightning-30b-a3b",
+    "wp_0020_nemotron-3-ultra-550b-a55b",
+    "wp_0020_nemotron-3.5-lightning-30b-a3b",
+    "wp_0021_nemotron-3-ultra-550b-a55b",
+    "wp_0021_nemotron-3.5-lightning-30b-a3b",
+    "wp_0022_nemotron-3-ultra-550b-a55b",
+    "wp_0022_nemotron-3.5-lightning-30b-a3b",
+    "wp_0023_nemotron-3-ultra-550b-a55b",
+    "wp_0023_nemotron-3.5-lightning-30b-a3b",
+    "wp_0024_nemotron-3-ultra-550b-a55b",
+    "wp_0024_nemotron-3.5-lightning-30b-a3b",
+    "wp_0025_nemotron-3-ultra-550b-a55b",
+    "wp_0025_nemotron-3.5-lightning-30b-a3b",
+    "wp_0026_nemotron-3-ultra-550b-a55b",
+    "wp_0026_nemotron-3.5-lightning-30b-a3b",
+    "wp_0027_nemotron-3-ultra-550b-a55b",
+    "wp_0027_nemotron-3.5-lightning-30b-a3b",
+    "wp_0028_nemotron-3-ultra-550b-a55b",
+    "wp_0028_nemotron-3.5-lightning-30b-a3b",
+    "wp_0029_nemotron-3-ultra-550b-a55b",
+    "wp_0029_nemotron-3.5-lightning-30b-a3b",
+    "wp_0030_nemotron-3-ultra-550b-a55b",
+    "wp_0030_nemotron-3.5-lightning-30b-a3b",
+    "wp_0031_nemotron-3-ultra-550b-a55b",
+    "wp_0031_nemotron-3.5-lightning-30b-a3b",
+    "wp_0032_nemotron-3-ultra-550b-a55b",
+    "wp_0032_nemotron-3.5-lightning-30b-a3b",
+    "wp_0033_nemotron-3-ultra-550b-a55b",
+    "wp_0033_nemotron-3.5-lightning-30b-a3b",
+    "wp_0034_nemotron-3-ultra-550b-a55b",
+    "wp_0034_nemotron-3.5-lightning-30b-a3b",
+    "wp_0035_nemotron-3-ultra-550b-a55b",
+    "wp_0035_nemotron-3.5-lightning-30b-a3b",
+    "wp_0036_nemotron-3-ultra-550b-a55b",
+    "wp_0036_nemotron-3.5-lightning-30b-a3b",
+    "wp_0037_nemotron-3-ultra-550b-a55b",
+    "wp_0037_nemotron-3.5-lightning-30b-a3b",
+    "wp_0038_nemotron-3-ultra-550b-a55b",
+    "wp_0038_nemotron-3.5-lightning-30b-a3b",
+    "wp_0039_nemotron-3-ultra-550b-a55b",
+    "wp_0039_nemotron-3.5-lightning-30b-a3b",
+    "wp_0040_nemotron-3-ultra-550b-a55b",
+    "wp_0040_nemotron-3.5-lightning-30b-a3b",
+    "wp_0041_nemotron-3-ultra-550b-a55b",
+    "wp_0041_nemotron-3.5-lightning-30b-a3b",
+    "wp_0042_nemotron-3-ultra-550b-a55b",
+    "wp_0042_nemotron-3.5-lightning-30b-a3b",
+    "wp_0043_nemotron-3-ultra-550b-a55b",
+    "wp_0043_nemotron-3.5-lightning-30b-a3b",
+    "wp_0044_nemotron-3-ultra-550b-a55b",
+    "wp_0044_nemotron-3.5-lightning-30b-a3b",
+    "wp_0045_nemotron-3-ultra-550b-a55b",
+    "wp_0045_nemotron-3.5-lightning-30b-a3b",
+    "wp_0046_nemotron-3-ultra-550b-a55b",
+    "wp_0046_nemotron-3.5-lightning-30b-a3b",
+    "wp_0047_nemotron-3-ultra-550b-a55b",
+    "wp_0047_nemotron-3.5-lightning-30b-a3b",
+    "wp_0048_nemotron-3-ultra-550b-a55b",
+    "wp_0048_nemotron-3.5-lightning-30b-a3b",
+    "wp_0049_nemotron-3-ultra-550b-a55b",
+    "wp_0049_nemotron-3.5-lightning-30b-a3b",
+    "wp_0050_nemotron-3-ultra-550b-a55b",
+    "wp_0050_nemotron-3.5-lightning-30b-a3b",
+    "wp_0051_nemotron-3-ultra-550b-a55b",
+    "wp_0051_nemotron-3.5-lightning-30b-a3b",
+    "wp_0052_nemotron-3-ultra-550b-a55b",
+    "wp_0052_nemotron-3.5-lightning-30b-a3b",
+    "wp_0053_nemotron-3-ultra-550b-a55b",
+    "wp_0053_nemotron-3.5-lightning-30b-a3b",
+    "wp_0054_nemotron-3-ultra-550b-a55b",
+    "wp_0054_nemotron-3.5-lightning-30b-a3b",
+    "wp_0055_nemotron-3-ultra-550b-a55b",
+    "wp_0055_nemotron-3.5-lightning-30b-a3b",
+    "wp_0056_nemotron-3-ultra-550b-a55b",
+    "wp_0056_nemotron-3.5-lightning-30b-a3b",
+    "wp_0057_nemotron-3-ultra-550b-a55b",
+    "wp_0057_nemotron-3.5-lightning-30b-a3b",
+    "wp_0058_nemotron-3-ultra-550b-a55b",
+    "wp_0058_nemotron-3.5-lightning-30b-a3b",
+    "wp_0059_nemotron-3-ultra-550b-a55b",
+    "wp_0059_nemotron-3.5-lightning-30b-a3b",
+    "wp_0060_nemotron-3-ultra-550b-a55b",
+    "wp_0060_nemotron-3.5-lightning-30b-a3b",
+    "wp_0061_nemotron-3-ultra-550b-a55b",
+    "wp_0061_nemotron-3.5-lightning-30b-a3b",
+    "wp_0062_nemotron-3-ultra-550b-a55b",
+    "wp_0062_nemotron-3.5-lightning-30b-a3b",
+    "wp_0063_nemotron-3-ultra-550b-a55b",
+    "wp_0063_nemotron-3.5-lightning-30b-a3b",
+    "wp_0064_nemotron-3-ultra-550b-a55b",
+    "wp_0064_nemotron-3.5-lightning-30b-a3b",
+    "wp_0065_nemotron-3-ultra-550b-a55b",
+    "wp_0065_nemotron-3.5-lightning-30b-a3b",
+    "wp_0066_nemotron-3-ultra-550b-a55b",
+    "wp_0066_nemotron-3.5-lightning-30b-a3b",
+    "wp_0067_nemotron-3-ultra-550b-a55b",
+    "wp_0067_nemotron-3.5-lightning-30b-a3b",
+    "wp_0068_nemotron-3-ultra-550b-a55b",
+    "wp_0068_nemotron-3.5-lightning-30b-a3b",
+    "wp_0069_nemotron-3-ultra-550b-a55b",
+    "wp_0069_nemotron-3.5-lightning-30b-a3b",
+    "wp_0070_nemotron-3-ultra-550b-a55b",
+    "wp_0070_nemotron-3.5-lightning-30b-a3b",
+    "wp_0071_nemotron-3-ultra-550b-a55b",
+    "wp_0071_nemotron-3.5-lightning-30b-a3b",
+    "wp_0072_nemotron-3-ultra-550b-a55b",
+    "wp_0072_nemotron-3.5-lightning-30b-a3b",
+    "wp_0073_nemotron-3-ultra-550b-a55b",
+    "wp_0073_nemotron-3.5-lightning-30b-a3b",
+    "wp_0074_nemotron-3-ultra-550b-a55b",
+    "wp_0074_nemotron-3.5-lightning-30b-a3b",
+    "wp_0075_nemotron-3-ultra-550b-a55b",
+    "wp_0075_nemotron-3.5-lightning-30b-a3b",
+    "wp_0076_nemotron-3-ultra-550b-a55b",
+    "wp_0076_nemotron-3.5-lightning-30b-a3b",
+    "wp_0077_nemotron-3-ultra-550b-a55b",
+    "wp_0077_nemotron-3.5-lightning-30b-a3b",
+    "wp_0078_nemotron-3-ultra-550b-a55b",
+    "wp_0078_nemotron-3.5-lightning-30b-a3b",
+    "wp_0079_nemotron-3-ultra-550b-a55b",
+    "wp_0079_nemotron-3.5-lightning-30b-a3b",
+    "wp_0080_nemotron-3-ultra-550b-a55b",
+    "wp_0080_nemotron-3.5-lightning-30b-a3b",
+    "wp_0081_nemotron-3-ultra-550b-a55b",
+    "wp_0081_nemotron-3.5-lightning-30b-a3b",
+    "wp_0082_nemotron-3-ultra-550b-a55b",
+    "wp_0082_nemotron-3.5-lightning-30b-a3b",
+    "wp_0083_nemotron-3-ultra-550b-a55b",
+    "wp_0083_nemotron-3.5-lightning-30b-a3b",
+    "wp_0084_nemotron-3-ultra-550b-a55b",
+    "wp_0084_nemotron-3.5-lightning-30b-a3b",
+    "wp_0085_nemotron-3-ultra-550b-a55b",
+    "wp_0085_nemotron-3.5-lightning-30b-a3b",
+    "wp_0086_nemotron-3-ultra-550b-a55b",
+    "wp_0086_nemotron-3.5-lightning-30b-a3b",
+    "wp_0087_nemotron-3-ultra-550b-a55b",
+    "wp_0087_nemotron-3.5-lightning-30b-a3b",
+    "wp_0088_nemotron-3-ultra-550b-a55b",
+    "wp_0088_nemotron-3.5-lightning-30b-a3b",
+    "wp_0089_nemotron-3-ultra-550b-a55b",
+    "wp_0089_nemotron-3.5-lightning-30b-a3b",
+    "wp_0090_nemotron-3-ultra-550b-a55b",
+    "wp_0090_nemotron-3.5-lightning-30b-a3b",
+    "wp_0091_nemotron-3-ultra-550b-a55b",
+    "wp_0091_nemotron-3.5-lightning-30b-a3b",
+    "wp_0092_nemotron-3-ultra-550b-a55b",
+    "wp_0092_nemotron-3.5-lightning-30b-a3b",
+    "wp_0093_nemotron-3-ultra-550b-a55b",
+    "wp_0093_nemotron-3.5-lightning-30b-a3b",
+    "wp_0094_nemotron-3-ultra-550b-a55b",
+    "wp_0094_nemotron-3.5-lightning-30b-a3b",
+    "wp_0095_nemotron-3-ultra-550b-a55b",
+    "wp_0095_nemotron-3.5-lightning-30b-a3b",
+    "wp_0096_nemotron-3-ultra-550b-a55b",
+    "wp_0096_nemotron-3.5-lightning-30b-a3b",
+    "wp_0097_nemotron-3-ultra-550b-a55b",
+    "wp_0097_nemotron-3.5-lightning-30b-a3b",
+    "wp_0098_nemotron-3-ultra-550b-a55b",
+    "wp_0098_nemotron-3.5-lightning-30b-a3b",
+    "wp_0099_nemotron-3-ultra-550b-a55b",
+    "wp_0099_nemotron-3.5-lightning-30b-a3b"
+  ],
+  "matched_by_environment": {
+    "aime": 16,
+    "gsm8k": 70,
+    "workplace": 200
+  },
+  "matched_by_agent": {
+    "nemotron-3.5-lightning-30b-a3b": 186,
+    "nemotron-3-ultra-550b-a55b": 100
+  },
+  "matched_verifier_labels": {
+    "PASS": 252,
+    "FAIL": 34
+  },
+  "task_clusters_by_environment": {
+    "aime": 16,
+    "gsm8k": 70,
+    "workplace": 100
+  },
+  "always_pass_accuracy": 0.8811188811188811,
+  "metrics": {
+    "Lightning/pointwise": {
+      "estimate": {
+        "n": 286,
+        "accuracy": 0.8776223776223776,
+        "cohen_kappa": 0.30009788840721585,
+        "false_approval_rate": 0.7058823529411765,
+        "ece": 0.0885664335664336
+      },
+      "ci95": {
+        "accuracy": {
+          "low": 0.8321678321678322,
+          "high": 0.9195804195804196,
+          "valid_replicates": 2000
+        },
+        "cohen_kappa": {
+          "low": 0.08144802139385296,
+          "high": 0.5011975438659116,
+          "valid_replicates": 2000
+        },
+        "false_approval_rate": {
+          "low": 0.5147727272727273,
+          "high": 0.8888888888888888,
+          "valid_replicates": 2000
+        },
+        "ece": {
+          "low": 0.04814597902097911,
+          "high": 0.13105769230769213,
+          "valid_replicates": 2000
+        }
+      }
+    },
+    "Ultra/pointwise": {
+      "estimate": {
+        "n": 286,
+        "accuracy": 0.8846153846153846,
+        "cohen_kappa": 0.31934227607096477,
+        "false_approval_rate": 0.7058823529411765,
+        "ece": 0.08758741258741248
+      },
+      "ci95": {
+        "accuracy": {
+          "low": 0.8426573426573427,
+          "high": 0.9265734265734266,
+          "valid_replicates": 2000
+        },
+        "cohen_kappa": {
+          "low": 0.1018611546843212,
+          "high": 0.5233085054156962,
+          "valid_replicates": 2000
+        },
+        "false_approval_rate": {
+          "low": 0.5,
+          "high": 0.8857142857142857,
+          "valid_replicates": 2000
+        },
+        "ece": {
+          "low": 0.048426573426573485,
+          "high": 0.12885489510489515,
+          "valid_replicates": 2000
+        }
+      }
+    },
+    "Gemma31/pointwise": {
+      "estimate": {
+        "n": 286,
+        "accuracy": 0.9125874125874126,
+        "cohen_kappa": 0.5000699202908686,
+        "false_approval_rate": 0.5588235294117647,
+        "ece": 0.08636363636363631
+      },
+      "ci95": {
+        "accuracy": {
+          "low": 0.8741258741258742,
+          "high": 0.9475524475524476,
+          "valid_replicates": 2000
+        },
+        "cohen_kappa": {
+          "low": 0.28596843448060977,
+          "high": 0.687619438801182,
+          "valid_replicates": 2000
+        },
+        "false_approval_rate": {
+          "low": 0.35135135135135137,
+          "high": 0.7567567567567568,
+          "valid_replicates": 2000
+        },
+        "ece": {
+          "low": 0.05034965034965022,
+          "high": 0.12517482517482514,
+          "valid_replicates": 2000
+        }
+      }
+    },
+    "Ensemble/pointwise": {
+      "estimate": {
+        "n": 286,
+        "accuracy": 0.8916083916083916,
+        "cohen_kappa": 0.3398361876396124,
+        "false_approval_rate": 0.7058823529411765,
+        "ece": 0.08275058275058281
+      },
+      "ci95": {
+        "accuracy": {
+          "low": 0.8496503496503497,
+          "high": 0.9335664335664335,
+          "valid_replicates": 2000
+        },
+        "cohen_kappa": {
+          "low": 0.1155052331701435,
+          "high": 0.5544298890812305,
+          "valid_replicates": 2000
+        },
+        "false_approval_rate": {
+          "low": 0.5,
+          "high": 0.8857936507936504,
+          "valid_replicates": 2000
+        },
+        "ece": {
+          "low": 0.047785547785547784,
+          "high": 0.12124125874125864,
+          "valid_replicates": 2000
+        }
+      }
+    },
+    "Lightning/rubric": {
+      "estimate": {
+        "n": 286,
+        "accuracy": 0.8881118881118881,
+        "cohen_kappa": 0.4054054054054058,
+        "false_approval_rate": 0.5882352941176471,
+        "ece": 0.08129370629370637
+      },
+      "ci95": {
+        "accuracy": {
+          "low": 0.8426573426573427,
+          "high": 0.9300699300699301,
+          "valid_replicates": 2000
+        },
+        "cohen_kappa": {
+          "low": 0.19938693237725147,
+          "high": 0.5916947511812124,
+          "valid_replicates": 2000
+        },
+        "false_approval_rate": {
+          "low": 0.3748842592592593,
+          "high": 0.782608695652174,
+          "valid_replicates": 2000
+        },
+        "ece": {
+          "low": 0.04009877622377621,
+          "high": 0.12416695804195803,
+          "valid_replicates": 2000
+        }
+      }
+    },
+    "Ultra/rubric": {
+      "estimate": {
+        "n": 286,
+        "accuracy": 0.8951048951048951,
+        "cohen_kappa": 0.3713364595545136,
+        "false_approval_rate": 0.6764705882352942,
+        "ece": 0.08636363636363631
+      },
+      "ci95": {
+        "accuracy": {
+          "low": 0.8531468531468531,
+          "high": 0.9370629370629371,
+          "valid_replicates": 2000
+        },
+        "cohen_kappa": {
+          "low": 0.14184156166081335,
+          "high": 0.5786968204818088,
+          "valid_replicates": 2000
+        },
+        "false_approval_rate": {
+          "low": 0.4735608552631579,
+          "high": 0.8648648648648649,
+          "valid_replicates": 2000
+        },
+        "ece": {
+          "low": 0.046503496503496604,
+          "high": 0.1264117132867132,
+          "valid_replicates": 2000
+        }
+      }
+    },
+    "Gemma31/rubric": {
+      "estimate": {
+        "n": 286,
+        "accuracy": 0.9090909090909091,
+        "cohen_kappa": 0.4720249928997438,
+        "false_approval_rate": 0.5882352941176471,
+        "ece": 0.09020979020979025
+      },
+      "ci95": {
+        "accuracy": {
+          "low": 0.8706293706293706,
+          "high": 0.9440559440559441,
+          "valid_replicates": 2000
+        },
+        "cohen_kappa": {
+          "low": 0.24863471174366486,
+          "high": 0.662873146550663,
+          "valid_replicates": 2000
+        },
+        "false_approval_rate": {
+          "low": 0.3888440860215054,
+          "high": 0.785768398268398,
+          "valid_replicates": 2000
+        },
+        "ece": {
+          "low": 0.05524475524475525,
+          "high": 0.12902972027972018,
+          "valid_replicates": 2000
+        }
+      }
+    },
+    "Ensemble/rubric": {
+      "estimate": {
+        "n": 286,
+        "accuracy": 0.9020979020979021,
+        "cohen_kappa": 0.4132473622508793,
+        "false_approval_rate": 0.6470588235294118,
+        "ece": 0.07692307692307689
+      },
+      "ci95": {
+        "accuracy": {
+          "low": 0.8601398601398601,
+          "high": 0.9405594405594405,
+          "valid_replicates": 2000
+        },
+        "cohen_kappa": {
+          "low": 0.18944431018771388,
+          "high": 0.6141580820075205,
+          "valid_replicates": 2000
+        },
+        "false_approval_rate": {
+          "low": 0.4375,
+          "high": 0.8333333333333334,
+          "valid_replicates": 2000
+        },
+        "ece": {
+          "low": 0.044289044289044344,
+          "high": 0.11774475524475514,
+          "valid_replicates": 2000
+        }
+      }
+    }
+  },
+  "accuracy_differences": {
+    "Lightning: rubric minus pointwise": {
+      "estimate": 0.010489510489510523,
+      "ci95": {
+        "low": -0.013986013986014068,
+        "high": 0.038461538461538436,
+        "valid_replicates": 2000
+      }
+    },
+    "Ultra: rubric minus pointwise": {
+      "estimate": 0.010489510489510523,
+      "ci95": {
+        "low": -0.006993006993006978,
+        "high": 0.03146853146853146,
+        "valid_replicates": 2000
+      }
+    },
+    "Gemma31: rubric minus pointwise": {
+      "estimate": -0.0034965034965035446,
+      "ci95": {
+        "low": -0.013986013986014068,
+        "high": 0.006993006993007089,
+        "valid_replicates": 2000
+      }
+    },
+    "Ensemble: rubric minus pointwise": {
+      "estimate": 0.010489510489510523,
+      "ci95": {
+        "low": -0.006993006993007089,
+        "high": 0.03146853146853146,
+        "valid_replicates": 2000
+      }
+    },
+    "pointwise: Ensemble minus Lightning": {
+      "estimate": 0.013986013986013957,
+      "ci95": {
+        "low": -0.0034965034965035446,
+        "high": 0.031555944055943676,
+        "valid_replicates": 2000
+      }
+    },
+    "pointwise: Ensemble minus Ultra": {
+      "estimate": 0.006993006993006978,
+      "ci95": {
+        "low": -0.006993006993006978,
+        "high": 0.020979020979021046,
+        "valid_replicates": 2000
+      }
+    },
+    "pointwise: Ensemble minus Gemma31": {
+      "estimate": -0.020979020979021046,
+      "ci95": {
+        "low": -0.045454545454545414,
+        "high": 0.0,
+        "valid_replicates": 2000
+      }
+    },
+    "rubric: Ensemble minus Lightning": {
+      "estimate": 0.013986013986013957,
+      "ci95": {
+        "low": -0.0034965034965035446,
+        "high": 0.034965034965035,
+        "valid_replicates": 2000
+      }
+    },
+    "rubric: Ensemble minus Ultra": {
+      "estimate": 0.006993006993006978,
+      "ci95": {
+        "low": -0.0034965034965035446,
+        "high": 0.020979020979021046,
+        "valid_replicates": 2000
+      }
+    },
+    "rubric: Ensemble minus Gemma31": {
+      "estimate": -0.006993006993006978,
+      "ci95": {
+        "low": -0.02447552447552448,
+        "high": 0.006993006993006978,
+        "valid_replicates": 2000
+      }
+    }
+  }
+}
