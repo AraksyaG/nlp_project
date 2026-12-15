@@ -1,0 +1,9 @@
+[
+  {
+    "judge_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "traj_id": "aime_0014_gemma-4-31b-it",
+    "mode": "pointwise",
+    "status": "invalid_response",
+    "reason": "Repeated responses without a valid judgment. One inspected response solved the mathematics problem instead of evaluating the agent."
+  }
+]
