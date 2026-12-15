@@ -8,6 +8,10 @@ import urllib.request
 from pathlib import Path
 
 PROVIDERS = {
+    "google": (
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "GEMINI_API_KEY",
+    ),
     "nvidia": (
         "https://integrate.api.nvidia.com/v1/chat/completions",
         "NVIDIA_API_KEY",
@@ -36,7 +40,37 @@ def parse_judgment(content, mode):
     if text.startswith("```"):
         text = text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
 
-    result = json.loads(text)
+    import re
+    text = re.sub(
+        r"^\s*<thought>.*?</thought>\s*",
+        "", text, flags=re.DOTALL
+    ).strip()
+
+    fenced = re.fullmatch(
+        r"```(?:json)?\s*(.*?)\s*```",
+        text, flags=re.DOTALL | re.IGNORECASE
+    )
+    if fenced:
+        text = fenced.group(1).strip()
+
+    try:
+        result = json.loads(text)
+    except json.JSONDecodeError:
+        # Repair malformed backslash escapes in model-generated JSON.
+        def repair(match):
+            token = match.group()
+            if token == "\\":
+                return "\\\\"
+            if token == r"\b" and text[match.end():].startswith("oxed"):
+                return r"\\b"
+            return token
+
+        repaired = re.sub(
+            r'\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})|\\',
+            repair,
+            text
+        )
+        result = json.loads(repaired)
     valid = {"A", "B", "TIE"} if mode == "pairwise" else {"PASS", "FAIL"}
 
     if result.get("verdict") not in valid:
@@ -63,8 +97,40 @@ def call_model(url, key, payload):
         method="POST",
     )
 
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with urllib.request.urlopen(request, timeout=300) as response:
         return json.loads(response.read().decode("utf-8"))
+
+
+
+_call_model_once = call_model
+
+def call_model(url, key, payload):
+    import fcntl
+
+    for attempt in range(5):
+        with open("/tmp/nlp_api_rate.lock", "a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            lock.seek(0)
+            last = float(lock.read().strip() or 0)
+            time.sleep(max(0, 5 - (time.monotonic() - last)))
+            lock.seek(0)
+            lock.truncate()
+            lock.write(str(time.monotonic()))
+            lock.flush()
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+        try:
+            return _call_model_once(url, key, payload)
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 4:
+                raise
+
+        delay = 10 * (2 ** attempt)
+        print(f"Temporary API error. Retrying in {delay}s", flush=True)
+        time.sleep(delay)
 
 
 def main():
@@ -174,7 +240,16 @@ def main():
 
             start = time.monotonic()
             try:
-                response = call_model(url, key, payload)
+                try:
+                    response = call_model(url, key, payload)
+                except urllib.error.HTTPError as e:
+                    if e.code not in (429, 500, 502, 503, 504):
+                        raise
+                    print(f"SKIPPED: {job['traj_id']} | {job['mode']} | HTTP {e.code}", flush=True)
+                    continue
+                except (urllib.error.URLError, TimeoutError) as e:
+                    print(f"SKIPPED: {job['traj_id']} | {job['mode']} | {type(e).__name__}", flush=True)
+                    continue
             except urllib.error.HTTPError as exc:
                 raise SystemExit(
                     f"Provider returned HTTP {exc.code}"
@@ -188,8 +263,18 @@ def main():
             calls += 1
 
         response = raw["response"]
-        content = response["choices"][0]["message"]["content"]
-        judgment = parse_judgment(content, job["mode"])
+        try:
+            content = response["choices"][0]["message"]["content"]
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError("Empty model response")
+            judgment = parse_judgment(content, job["mode"])
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError):
+            archive = cache_file.with_name(
+                f"{digest}.invalid-{time.time_ns()}.json"
+            )
+            cache_file.rename(archive)
+            print(f"INVALID RESPONSE: {job['traj_id']} | {job['mode']} - retry in next run", flush=True)
+            continue
         usage = response.get("usage") or {}
 
         result = {
@@ -217,6 +302,7 @@ def main():
 
         completed.add(record_key)
         saved += 1
+        print(f"Progress: {saved} new judgments saved", flush=True)
 
     print(f"New API calls: {calls}")
     print(f"Cached responses reused: {cached}")
