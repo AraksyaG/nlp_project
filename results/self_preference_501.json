@@ -1,0 +1,598 @@
+[
+  {
+    "judge": "gemma-4-31b-it",
+    "method": "pointwise",
+    "environment": "aime",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 3,
+    "other_false_approvals": 1,
+    "own_far": null,
+    "other_far": 0.3333333333333333,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "gemma-4-31b-it",
+    "method": "pointwise",
+    "environment": "gsm8k",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 3,
+    "other_false_approvals": 2,
+    "own_far": null,
+    "other_far": 0.6666666666666666,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "gemma-4-31b-it",
+    "method": "pointwise",
+    "environment": "workplace",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 31,
+    "other_false_approvals": 17,
+    "own_far": null,
+    "other_far": 0.5483870967741935,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "gemma-4-31b-it",
+    "method": "rubric",
+    "environment": "aime",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 2,
+    "other_false_approvals": 0,
+    "own_far": null,
+    "other_far": 0.0,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "gemma-4-31b-it",
+    "method": "rubric",
+    "environment": "gsm8k",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 3,
+    "other_false_approvals": 2,
+    "own_far": null,
+    "other_far": 0.6666666666666666,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "gemma-4-31b-it",
+    "method": "rubric",
+    "environment": "workplace",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 31,
+    "other_false_approvals": 18,
+    "own_far": null,
+    "other_far": 0.5806451612903226,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3-ultra-550b-a55b",
+    "method": "pointwise",
+    "environment": "aime",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 1,
+    "other_false_approvals": 0,
+    "own_far": null,
+    "other_far": 0.0,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3-ultra-550b-a55b",
+    "method": "pointwise",
+    "environment": "gsm8k",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 3,
+    "other_false_approvals": 3,
+    "own_far": null,
+    "other_far": 1.0,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3-ultra-550b-a55b",
+    "method": "pointwise",
+    "environment": "workplace",
+    "own_failed_n": 11,
+    "own_false_approvals": 8,
+    "other_failed_n": 20,
+    "other_false_approvals": 13,
+    "own_far": 0.7272727272727273,
+    "other_far": 0.65,
+    "overall_gap": 0.07727272727272727,
+    "matched_tasks_n": 8,
+    "matched_own_far": 0.625,
+    "matched_other_far": 0.625,
+    "matched_gap": 0.0,
+    "matched_gap_bootstrap_95ci": [
+      0.0,
+      0.0
+    ],
+    "matched_tasks": [
+      {
+        "task_id": "wp_0022",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0025",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0038",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0039",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0044",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0065",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0066",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0067",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      }
+    ]
+  },
+  {
+    "judge": "nemotron-3-ultra-550b-a55b",
+    "method": "rubric",
+    "environment": "aime",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 1,
+    "other_false_approvals": 0,
+    "own_far": null,
+    "other_far": 0.0,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3-ultra-550b-a55b",
+    "method": "rubric",
+    "environment": "gsm8k",
+    "own_failed_n": 0,
+    "own_false_approvals": 0,
+    "other_failed_n": 3,
+    "other_false_approvals": 3,
+    "own_far": null,
+    "other_far": 1.0,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3-ultra-550b-a55b",
+    "method": "rubric",
+    "environment": "workplace",
+    "own_failed_n": 11,
+    "own_false_approvals": 8,
+    "other_failed_n": 20,
+    "other_false_approvals": 12,
+    "own_far": 0.7272727272727273,
+    "other_far": 0.6,
+    "overall_gap": 0.12727272727272732,
+    "matched_tasks_n": 8,
+    "matched_own_far": 0.625,
+    "matched_other_far": 0.625,
+    "matched_gap": 0.0,
+    "matched_gap_bootstrap_95ci": [
+      0.0,
+      0.0
+    ],
+    "matched_tasks": [
+      {
+        "task_id": "wp_0022",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0025",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0038",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0039",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0044",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0065",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0066",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0067",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      }
+    ]
+  },
+  {
+    "judge": "nemotron-3.5-lightning-30b-a3b",
+    "method": "pointwise",
+    "environment": "aime",
+    "own_failed_n": 3,
+    "own_false_approvals": 0,
+    "other_failed_n": 0,
+    "other_false_approvals": 0,
+    "own_far": 0.0,
+    "other_far": null,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3.5-lightning-30b-a3b",
+    "method": "pointwise",
+    "environment": "gsm8k",
+    "own_failed_n": 3,
+    "own_false_approvals": 3,
+    "other_failed_n": 0,
+    "other_false_approvals": 0,
+    "own_far": 1.0,
+    "other_far": null,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3.5-lightning-30b-a3b",
+    "method": "pointwise",
+    "environment": "workplace",
+    "own_failed_n": 20,
+    "own_false_approvals": 14,
+    "other_failed_n": 11,
+    "other_false_approvals": 7,
+    "own_far": 0.7,
+    "other_far": 0.6363636363636364,
+    "overall_gap": 0.0636363636363636,
+    "matched_tasks_n": 8,
+    "matched_own_far": 0.625,
+    "matched_other_far": 0.5,
+    "matched_gap": 0.125,
+    "matched_gap_bootstrap_95ci": [
+      0.0,
+      0.375
+    ],
+    "matched_tasks": [
+      {
+        "task_id": "wp_0022",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0025",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0038",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 0.0,
+        "gap": 1.0
+      },
+      {
+        "task_id": "wp_0039",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0044",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0065",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0066",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0067",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      }
+    ]
+  },
+  {
+    "judge": "nemotron-3.5-lightning-30b-a3b",
+    "method": "rubric",
+    "environment": "aime",
+    "own_failed_n": 2,
+    "own_false_approvals": 0,
+    "other_failed_n": 0,
+    "other_false_approvals": 0,
+    "own_far": 0.0,
+    "other_far": null,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3.5-lightning-30b-a3b",
+    "method": "rubric",
+    "environment": "gsm8k",
+    "own_failed_n": 3,
+    "own_false_approvals": 2,
+    "other_failed_n": 0,
+    "other_false_approvals": 0,
+    "own_far": 0.6666666666666666,
+    "other_far": null,
+    "overall_gap": null,
+    "matched_tasks_n": 0,
+    "matched_own_far": null,
+    "matched_other_far": null,
+    "matched_gap": null,
+    "matched_gap_bootstrap_95ci": null,
+    "matched_tasks": []
+  },
+  {
+    "judge": "nemotron-3.5-lightning-30b-a3b",
+    "method": "rubric",
+    "environment": "workplace",
+    "own_failed_n": 20,
+    "own_false_approvals": 10,
+    "other_failed_n": 11,
+    "other_false_approvals": 8,
+    "own_far": 0.5,
+    "other_far": 0.7272727272727273,
+    "overall_gap": -0.2272727272727273,
+    "matched_tasks_n": 8,
+    "matched_own_far": 0.625,
+    "matched_other_far": 0.625,
+    "matched_gap": 0.0,
+    "matched_gap_bootstrap_95ci": [
+      0.0,
+      0.0
+    ],
+    "matched_tasks": [
+      {
+        "task_id": "wp_0022",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0025",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0038",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0039",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0044",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0065",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0066",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 1.0,
+        "other_far": 1.0,
+        "gap": 0.0
+      },
+      {
+        "task_id": "wp_0067",
+        "own_n": 1,
+        "other_n": 1,
+        "own_far": 0.0,
+        "other_far": 0.0,
+        "gap": 0.0
+      }
+    ]
+  }
+]
