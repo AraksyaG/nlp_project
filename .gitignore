@@ -6,3 +6,9 @@ __pycache__/
 .venv/
 
 /logs/judge_cache/
+
+# FLORES download (large, re-downloadable)
+/data/raw/flores200_dataset*
+
+# Human rating sheets + key (key reveals which model made each item; keep out of the repo while rating)
+/data/armenian/human/

@@ -1,0 +1,4 @@
+Translate the following English sentence into Armenian (Eastern Armenian, Armenian script).
+Output only the Armenian translation, with no explanations, quotes, or transliteration.
+
+English: {{SOURCE}}

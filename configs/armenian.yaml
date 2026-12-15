@@ -1,0 +1,66 @@
+# Config for the Armenian (En->Hy) translation study (role C).
+# Pin exact model IDs from the live provider model lists and record the date checked.
+# Keys are NEVER stored here: they come from .env (NVIDIA_API_KEY / OPENROUTER_API_KEY).
+models_checked_on: "2026-12-14"   # IDs checked against the NVIDIA and OpenRouter model lists
+
+data:
+  flores_url: "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz"
+  split: devtest
+  src_lang: eng_Latn
+  tgt_lang: hye_Armn
+  n_sentences: 100
+  seed: 0
+
+# Providers: OpenAI-compatible chat endpoints. The code holds no URLs or keys.
+# An env var <PROVIDER>_BASE_URL (e.g. NVIDIA_BASE_URL) overrides base_url if set.
+providers:
+  nvidia:     {base_url: "https://integrate.api.nvidia.com/v1", api_key_env: NVIDIA_API_KEY}
+  openrouter: {base_url: "https://openrouter.ai/api/v1",        api_key_env: OPENROUTER_API_KEY}
+  google:     {base_url: "https://generativelanguage.googleapis.com/v1beta/openai", api_key_env: GEMINI_API_KEY}
+
+# Optional per model: `extra` = model-specific request fields, `generation` = overrides of the
+# generation block below.
+# The 3 agent models translate. short name -> provider + exact model id.
+# Nemotron reasoning is off for translation: with it on, the reasoning used up max_tokens and
+# 7/10 test translations came back empty (test run 2026-12-14).
+translators:
+  nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", extra: {chat_template_kwargs: {enable_thinking: false}}}
+  # Gemma runs on Google AI Studio (free tier): OpenRouter :free gave 3/100 calls in 2 h (429s, 50/day cap).
+  # Gemma's thinking can't be turned off there (thinking budget/level "not supported"), and thought
+  # tokens count against max_tokens (up to 3.7k in a test), hence 8192. Fallback: provider openrouter, "google/gemma-4-26b-a4b-it:free".
+  gemma-4-26b:            {provider: google, model_id: "gemma-4-26b-a4b-it", generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300, retries: 8}}
+  nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", extra: {chat_template_kwargs: {enable_thinking: false}}}
+
+# The 3 judges rate translations 1-5. Judges keep the provider's default reasoning (as in
+# src/judge/run_judges.py), so they get a larger token budget (test: ~3.7k tokens per judgment) for reasoning + the JSON answer.
+# reasoning_effort "low" was tested on 2026-12-14 and did not shorten the reasoning (lightning 2.0k -> 2.7k
+# tokens, ultra 0.5k -> 0.8k), so it is not used. Thinking off would be ~10x faster but changes the judge.
+judges:
+  nemotron-3-ultra:       {provider: nvidia, model_id: "nvidia/nemotron-3-ultra-550b-a55b", size: large, generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300}}
+  gemma-4-31b:            {provider: google, model_id: "gemma-4-31b-it", size: medium, generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300, retries: 8}}
+  nemotron-3.5-lightning: {provider: nvidia, model_id: "nvidia/nemotron-3.5-lightning-30b-a3b", size: small, generation: {max_tokens: 8192, concurrency: 3, timeout_s: 300}}
+
+generation:
+  temperature: 0
+  max_tokens: 512
+  timeout_s: 120
+  retries: 5          # exponential backoff with jitter on 429/5xx/network errors
+  concurrency: 1      # parallel requests per model; NVIDIA judges and Gemma use 3
+  sleep_between_s: 1.0
+
+human_rating:
+  n_items: 150        # 50 sentences x 3 models (stratified); 300 = all 100 sentences
+  raters: 4           # number of rater sheets (4 raters took part)
+  design: shared      # shared = every rater rates every item; pairs = 4 raters in 2 pairs, half each
+  # Sheets left out of the main analysis (analyze.py --include-all keeps them, as a sensitivity check).
+  # rater_1_gemma: all 47 non-empty items scored 5, empty ones left blank (zero variance; others 1-5,
+  # mean ~3.9-4.0). Rater 1's Nemotron sheet is normal and kept.
+  exclude_sheets: [rater_1_gemma]
+
+# USD per 1M tokens, for the cost table. Free tier = 0; also fill the paid list price
+# from the provider page so the table can show "what it would cost".
+# List prices: OpenRouter paid endpoints, checked 2026-12-14.
+prices_per_million:
+  nemotron-3-ultra:       {input: 0.0, output: 0.0, list_input: 0.30, list_output: 1.20}
+  gemma-4-31b:            {input: 0.0, output: 0.0, list_input: 0.20, list_output: 0.40}
+  nemotron-3.5-lightning: {input: 0.0, output: 0.0, list_input: 0.02, list_output: 0.09}
