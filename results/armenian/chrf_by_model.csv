@@ -1,0 +1,4 @@
+model,n,corpus_chrf,mean_sentence_chrf,hit_token_limit,hit_token_limit_rate
+nemotron-3.5-lightning,100,26.26,28.10,7,0.070
+gemma-4-26b,100,55.13,53.84,9,0.090
+nemotron-3-ultra,100,47.73,47.13,0,0.000

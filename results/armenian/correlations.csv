@@ -1,0 +1,10 @@
+metric,vs,n,spearman,ci_low,ci_high
+judge:gemma-4-31b,human_mean,147,0.890,0.856,0.913
+judge:nemotron-3-ultra,human_mean,147,0.763,0.673,0.832
+judge:nemotron-3.5-lightning,human_mean,117,0.526,0.370,0.663
+judge:ensemble_mean,human_mean,112,0.865,0.810,0.903
+chrF,human_mean,150,0.781,0.699,0.842
+judge:gemma-4-31b,chrF,294,0.747,0.691,0.794
+judge:nemotron-3-ultra,chrF,294,0.668,0.588,0.735
+judge:nemotron-3.5-lightning,chrF,235,0.494,0.388,0.592
+judge:ensemble_mean,chrF,226,0.747,0.678,0.804

@@ -1,0 +1,8 @@
+pair,n,spearman,ci_low,ci_high,qw_kappa,exact_agree,within1_agree
+rater_1~rater_2,98,0.797,0.698,0.871,0.774,0.531,0.949
+rater_1~rater_3,99,0.673,0.547,0.777,0.655,0.455,0.879
+rater_1~rater_4,99,0.743,0.625,0.831,0.690,0.414,0.909
+rater_2~rater_3,149,0.802,0.724,0.861,0.779,0.537,0.940
+rater_2~rater_4,149,0.824,0.761,0.872,0.790,0.477,0.933
+rater_3~rater_4,150,0.762,0.679,0.832,0.760,0.520,0.927
+krippendorff_alpha_ordinal (4 raters),150,0.775,0.716,0.819,,,

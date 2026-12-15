@@ -1,0 +1,4 @@
+judge,size,calls,agent_calls,translation_calls,mean_prompt_tokens,mean_completion_tokens,total_tokens,mean_latency_s,median_latency_s,cost_actual_usd,cost_list_price_usd,cost_per_1k_calls_list_usd,pointwise_accuracy
+nemotron-3.5-lightning,small,300,0,300,342.6833,3175.1933,1055363,36.6197,32.4524,0.0000,0.0878,0.2926,
+gemma-4-31b,medium,300,0,300,357.1233,866.8300,367186,54.2654,46.0168,0.0000,0.1254,0.4182,
+nemotron-3-ultra,large,300,0,300,342.6833,771.7400,334327,38.2444,32.2537,0.0000,0.3087,1.0289,
