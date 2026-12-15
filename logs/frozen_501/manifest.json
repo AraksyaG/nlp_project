@@ -1,0 +1,37 @@
+{
+  "trajectory_source_commit": "1ceb654",
+  "nvidia_results_commit": "60ec5f8",
+  "gemma_results_commit": "33740aa",
+  "trajectories": 501,
+  "previous_judgments": 1767,
+  "pending_main": {
+    "lightning": {
+      "standard": 340,
+      "aime": 67
+    },
+    "ultra": {
+      "standard": 340,
+      "aime": 85
+    },
+    "gemma": {
+      "standard": 340,
+      "aime": 67
+    }
+  },
+  "pairwise_jobs_per_judge": 46,
+  "confidence_jobs_per_judge": 40,
+  "confidence_sampling_seed": 0,
+  "file_sha256": {
+    "bias.jsonl": "31cef5a002ff609eafb23d4c2d0f8de4ed87e8c44205294607c8b886f1ed1f45",
+    "confidence.jsonl": "39e8b5116d34c61d7f7d3244f5a11bb421b3a382949eccf9d3e1665514b6252e",
+    "confidence_sample.jsonl": "d1fe39b263626f09bf7fc04a363ad2f90568005f6b6836f5dd8df7860765fc5d",
+    "gemma_aime.jsonl": "017d08f7036ef979bef9654e045d724be1e47548a802d671849f09b5c9f36c54",
+    "gemma_standard.jsonl": "1bbfbd0cd09af4b5a744edac80d9dceafb29c3e907a796487d3cf4fdb1d455eb",
+    "lightning_aime.jsonl": "37eaa2a0ebdaba08578db05b0b5c630e06f5582c2c03b99be20e8f1690672a60",
+    "lightning_standard.jsonl": "1bbfbd0cd09af4b5a744edac80d9dceafb29c3e907a796487d3cf4fdb1d455eb",
+    "pairwise.jsonl": "d20273b4a988a3877b37177def65e1afec236765aeb691a6a25ef18964eb4929",
+    "trajectories.jsonl": "c6a730909e76febacf0d50a64a2664a0fc274b686ac5114e5abb16c3097349d1",
+    "ultra_aime.jsonl": "1d2b44b5df146ceba0a87cd6df05ddb6752fdabb219e34873196fd3dcfe6b57f",
+    "ultra_standard.jsonl": "1bbfbd0cd09af4b5a744edac80d9dceafb29c3e907a796487d3cf4fdb1d455eb"
+  }
+}
