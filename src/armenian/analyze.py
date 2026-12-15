@@ -17,7 +17,7 @@ from collections import defaultdict
 import numpy as np
 from scipy.stats import spearmanr
 
-from common import DATA_DIR, PLOTS_DIR, RESULTS_DIR, read_jsonl
+from common import DATA_DIR, PLOTS_DIR, RESULTS_DIR, load_config, read_jsonl
 
 N_BOOT = 2000
 RNG = np.random.default_rng(0)
@@ -99,10 +99,13 @@ def sheet_rows(path):
     return [{h: ("" if v is None else str(v)) for h, v in zip(header, r)} for r in it]
 
 
-def read_ratings(human_dir):
+def read_ratings(human_dir, exclude=()):
     key = {r["item_id"]: r for r in csv.DictReader((human_dir / "key.csv").open(encoding="utf-8"))}
     ratings = defaultdict(dict)  # trans_id -> {rater: score}
     for path in sorted(human_dir.glob("rater_*.csv")) + sorted(human_dir.glob("rater_*.xlsx")):
+        if path.stem in exclude:
+            print(f"Excluded {path.name} (human_rating.exclude_sheets in the config)")
+            continue
         rater = re.match(r"rater_\d+", path.stem).group(0)  # rater_2_gemma.xlsx -> rater_2
         for row in sheet_rows(path):
             s = (row.get("score") or "").strip()
@@ -118,7 +121,12 @@ def read_ratings(human_dir):
 def main():
     human_dir = DATA_DIR / "human"
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    key, ratings = read_ratings(human_dir)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--include-all", action="store_true", help="ignore exclude_sheets (sensitivity check)")
+    args = ap.parse_args()
+    exclude = () if args.include_all else load_config()["human_rating"].get("exclude_sheets") or ()
+    key, ratings = read_ratings(human_dir, exclude)
     model_of = {r["trans_id"]: r["model"] for r in key.values()}
 
     # 1. inter-rater agreement, for every pair of raters on the items both rated

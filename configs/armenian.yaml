@@ -50,8 +50,12 @@ generation:
 
 human_rating:
   n_items: 150        # 50 sentences x 3 models (stratified); 300 = all 100 sentences
-  raters: 3           # number of rater sheets
+  raters: 4           # number of rater sheets (4 raters took part)
   design: shared      # shared = every rater rates every item; pairs = 4 raters in 2 pairs, half each
+  # Sheets left out of the main analysis (analyze.py --include-all keeps them, as a sensitivity check).
+  # rater_1_gemma: all 47 non-empty items scored 5, empty ones left blank (zero variance; others 1-5,
+  # mean ~3.9-4.0). Rater 1's Nemotron sheet is normal and kept.
+  exclude_sheets: [rater_1_gemma]
 
 # USD per 1M tokens, for the cost table. Free tier = 0; also fill the paid list price
 # from the provider page so the table can show "what it would cost".
