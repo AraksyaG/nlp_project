@@ -1,0 +1,3 @@
+judge_model,mode,n_trajectories,n_judged,n_missing,accuracy,cohen_kappa,false_approval_rate,ece
+gemma-4-31b-it,pointwise,501,500,1,0.928,0.4892,0.5652,0.0712
+gemma-4-31b-it,rubric,501,499,2,0.9279,0.4765,0.5778,0.0717

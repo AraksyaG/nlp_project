@@ -1,0 +1,7 @@
+metric,gemma-4-26b,nemotron-3-ultra,nemotron-3.5-lightning
+human_mean,4.165,3.277,1.772
+judge:gemma-4-31b,4.357,2.747,1.309
+judge:nemotron-3-ultra,4.374,3.515,1.708
+judge:nemotron-3.5-lightning,3.437,3.438,2.440
+judge:ensemble_mean,3.995,3.228,1.835
+chrF,53.837,47.126,28.098
