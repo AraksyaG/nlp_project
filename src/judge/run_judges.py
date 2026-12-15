@@ -53,7 +53,24 @@ def parse_judgment(content, mode):
     if fenced:
         text = fenced.group(1).strip()
 
-    result = json.loads(text)
+    try:
+        result = json.loads(text)
+    except json.JSONDecodeError:
+        # Repair malformed backslash escapes in model-generated JSON.
+        def repair(match):
+            token = match.group()
+            if token == "\\":
+                return "\\\\"
+            if token == r"\b" and text[match.end():].startswith("oxed"):
+                return r"\\b"
+            return token
+
+        repaired = re.sub(
+            r'\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})|\\',
+            repair,
+            text
+        )
+        result = json.loads(repaired)
     valid = {"A", "B", "TIE"} if mode == "pairwise" else {"PASS", "FAIL"}
 
     if result.get("verdict") not in valid:
