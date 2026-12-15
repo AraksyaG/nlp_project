@@ -1,0 +1,78 @@
+# Project G: "Can LLM Judges Grade Agents?" - experiment configuration
+# One place that records every setting used to produce the results.
+# API keys are NOT stored here: they live in /workspaces/Gym/env.yaml (gitignored)
+# or in env vars NVIDIA_API_KEY / GEMINI_API_KEY.
+
+framework:
+  name: NeMo Gym
+  version: v0.7.0
+  python: "3.13.14"
+  agent: simple_agent            # Gym's default tool-calling loop
+
+environments:
+  workplace_assistant:
+    resources_server: resources_servers/workplace_assistant
+    agent_name: workplace_assistant_simple_agent
+    tools: 27
+    max_steps: 6
+    verifier: "replay predicted vs gold tool calls on fresh databases, compare final state"
+    tasks: /workspaces/tasks/wp130.jsonl   # first 130 rows of HF nvidia/Nemotron-RL-agent-workplace_assistant validation.jsonl
+  math:
+    benchmark: gsm8k (+ aime26 through the same servers)
+    agent_name: gsm8k_math_with_judge_simple_agent
+    should_use_judge: false        # pure math-verify on the \boxed{} answer, no LLM in the verifier
+    prompt_config: prompts/agent_math.yaml
+    tasks:
+      gsm8k: /workspaces/tasks/gsm70.jsonl   # first 70 rows of gsm8k_benchmark.jsonl, expected_answer cast to str
+      aime: /workspaces/tasks/aime30.jsonl   # aime26, 30 problems
+
+ground_truth: verifier_pass = (reward == 1.0)
+
+rollout_settings:
+  temperature: 0
+  repeats: 1
+  max_output_tokens:
+    workplace: default
+    gsm8k: 16384     # Lightning/Ultra; Gemma used 8192
+    aime: 16384
+  concurrency:
+    nvidia: 2        # 4 caused 429 Too Many Requests
+    google: 1        # free tier = 16k input tokens/min
+  flags: [resume_from_cache=true, route_failures_to_sidecar=true]
+
+agents:              # policy models
+  lightning:
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    provider: NVIDIA API (https://integrate.api.nvidia.com/v1)
+  ultra:
+    model: nvidia/nemotron-3-ultra-550b-a55b
+    provider: NVIDIA API (https://integrate.api.nvidia.com/v1)
+  gemma:
+    model: gemma-4-31b-it
+    provider: Google AI Studio (https://generativelanguage.googleapis.com/v1beta/openai)
+
+collected:           # data/trajectories.jsonl on main, 501 rows
+  lightning: {workplace: 130, gsm8k: 70, aime: 28}   # 2 AIME exceeded the token budget
+  ultra:     {workplace: 100, gsm8k: 70, aime: 16}   # 14 AIME hung on the endpoint
+  gemma:     {workplace: 0,   gsm8k: 70, aime: 17}   # Google daily free quota ran out
+  frozen_set: logs/frozen_501/trajectories.jsonl     # all 501 judged by all 3 judges (frozen 2026-12-15)
+
+judges:
+  - {name: ultra,     model: nvidia/nemotron-3-ultra-550b-a55b,     provider: nvidia, size: large}
+  - {name: gemma31,   model: gemma-4-31b-it,                        provider: google, size: medium}
+  - {name: lightning, model: nvidia/nemotron-3.5-lightning-30b-a3b, provider: nvidia, size: small}
+judge_settings:
+  temperature: 0
+  formats: [pointwise, rubric, pairwise]
+  job_files: logs/frozen_501/   # identical prompts for every judge; manifest.json has sha256 hashes
+  bias_experiments:
+    pairwise_position: 23 success/failure pairs on the same task x 2 orders = 46 jobs per judge
+    confident_but_wrong: 20 failed workplace trajectories x (neutral, confident) final statement = 40 jobs per judge
+  prompts: [prompts/pointwise.txt, prompts/rubric.txt, prompts/pairwise.txt]
+  runner: src/judge/run_judges.py      # sha256 cache in logs/judge_cache
+
+metrics: [accuracy, cohens_kappa, ece, bootstrap_ci]
+biases: [length, position, self_preference, confident_but_wrong]
+mitigations: [position_swap, ensemble]
+
+budget: "$0 - free tiers only"
